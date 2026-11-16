@@ -6,7 +6,12 @@
   "scripts": {
     "dev": "astro dev --port 4330",
     "build": "astro check && astro build",
-    "preview": "astro preview --port 4331"
+    "preview": "astro preview --port 4331",
+    "test": "vitest run",
+    "assets:textures": "node tools/build-textures.mjs",
+    "assets:stars": "node tools/build-stars.mjs",
+    "assets:voyager": "node tools/build-voyager.mjs",
+    "assets": "npm run assets:textures && npm run assets:stars && npm run assets:voyager"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
