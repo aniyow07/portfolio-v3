@@ -12,6 +12,7 @@ import { voyager1Position } from '../astronomy/voyager1';
 import { auToScene } from '../astronomy/scale';
 import { directionToScene, toScene } from '../coords';
 import type { Quality } from '../quality';
+import { createBelts } from './belts';
 import { createMilkyWay } from './milkyWay';
 import { createOrbits, type Orbits } from './orbits';
 import { createPlanet, type Planet } from './planet';
@@ -67,7 +68,8 @@ export async function createSolarSystem(quality: Quality, pixelRatio: number, da
   root.add(moon.anchor);
 
   const orbits = createOrbits(date);
-  root.add(orbits.group);
+  const belts = createBelts(quality);
+  root.add(orbits.group, belts.group);
 
   const system: SolarSystem = {
     root,
@@ -88,6 +90,7 @@ export async function createSolarSystem(quality: Quality, pixelRatio: number, da
     update(seconds, camera) {
       for (const id of PLANET_IDS) planets[id].update(seconds);
       sun.update(seconds, camera);
+      belts.update(seconds);
     },
     positionOf(id, out = new Vector3()) {
       if (id === 'sun') return out.set(0, 0, 0);

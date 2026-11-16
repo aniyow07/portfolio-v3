@@ -36,9 +36,9 @@ export interface Stop {
 }
 
 export const TOUR: Stop[] = [
-  { id: 'top', label: 'Voyager 1', body: 'voyager1', panel: 'hero', side: 'right', shot: { distance: 3.3, around: 152, above: 4 } },
+  { id: 'top', label: 'Voyager 1', body: 'voyager1', panel: 'hero', side: 'right', shot: { distance: 3.4, around: 167, above: 10 } },
   { id: 'about', label: 'About', body: 'voyager1', panel: 'about', side: 'left', shot: { distance: 3, around: -48, above: 22 } },
-  { id: 'open-source', label: 'Open source', body: 'kuiper', panel: 'open-source', side: 'right', shot: { distance: 9, around: 150, above: 14 } },
+  { id: 'open-source', label: 'Open source', body: 'kuiper', panel: 'open-source', side: 'right', shot: { distance: 7, around: 158, above: 10 } },
   { id: 'archon', label: 'Archon', body: 'saturn', panel: 'project', side: 'right', shot: { distance: 9, around: 50, above: 16 } },
   { id: 'agentreel', label: 'AgentReel', body: 'jupiter', panel: 'project', side: 'left', shot: { distance: 6, around: -52, above: 10 } },
   { id: 'winsearch', label: 'Winsearch', body: 'mars', panel: 'project', side: 'right', shot: { distance: 6, around: 48, above: 12 } },

@@ -9,7 +9,7 @@ const project: Project = {
     'Seven AI agents turn a topic or a one-line brief into a finished, narrated short video. Every claim is grounded in your sources, and about 30 automatic checks catch mistakes before the video is done.',
   facts: [
     { value: '7', label: 'agents, each handing checked work to the next' },
-    { value: '~30', label: 'automatic checks on every video' },
+    { value: '30', label: 'or so automatic checks on every video' },
     { value: '170', label: 'automated tests' },
     { value: '3.1 s', label: 'to encode a 10 s clip, down from 10.3 s' },
   ],

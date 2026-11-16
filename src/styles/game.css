@@ -124,8 +124,8 @@ details.how p { margin-top: 10px; font-size: 15px; }
 
 /* ---- HUD ---- */
 .hud {
-  position: fixed; left: var(--gutter); bottom: 14px; z-index: 4;
-  display: flex; gap: 22px; font: 600 14px/1.2 var(--font-pixel); pointer-events: none;
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 4;
+  display: flex; gap: 22px; white-space: nowrap; font: 600 14px/1.2 var(--font-pixel); pointer-events: none;
   text-shadow: 0 2px 0 #000;
 }
 .hud dt { color: var(--dim); }
@@ -137,7 +137,8 @@ details.how p { margin-top: 10px; font-size: 15px; }
 .rail a span { position: absolute; right: 22px; top: 50%; transform: translateY(-50%); white-space: nowrap; font: 600 13px/1 var(--font-pixel); background: #000; padding: 4px 6px; opacity: 0; pointer-events: none; }
 .rail a:hover span, .rail a:focus-visible span { opacity: 1; }
 
-#labels { position: fixed; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+/* Under the cards (which are in main, z-index 1) and over the canvas. */
+#labels { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 #labels span { position: absolute; left: 0; top: 0; font: 600 13px/1 var(--font-pixel); color: var(--ink); text-shadow: 0 2px 0 #000; white-space: nowrap; will-change: transform; }
 
 /* ---- Play mode ---- */
@@ -165,7 +166,7 @@ body.playing .play { display: block; }
   .stop { align-items: flex-end; justify-content: center !important; padding: 50vh 12px 72px; }
   .card { width: 100%; }
   .rail { display: none; }
-  .hud { gap: 14px; font-size: 12px; }
-  .hud dd { font-size: 15px; }
+  .hud { display: none; }
+  body.playing .hud { display: flex; bottom: auto; top: 58px; }
   #labels { display: none; }
 }

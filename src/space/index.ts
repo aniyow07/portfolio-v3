@@ -93,6 +93,8 @@ export async function startSpace(canvas: HTMLCanvasElement, stops: Stop[]): Prom
   resize();
   window.addEventListener('resize', resize);
 
+  // Visitors who ask for less motion get cuts between stops instead of flights.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let mode: 'tour' | 'play' = 'tour';
   let wantedTour = 0;
   let tour = 0;
@@ -120,7 +122,8 @@ export async function startSpace(canvas: HTMLCanvasElement, stops: Stop[]): Prom
 
     if (mode === 'tour') {
       const gap = wantedTour - tour;
-      tour = Math.abs(gap) > CUT_AFTER ? wantedTour : tour + gap * (1 - Math.exp(-seconds * FOLLOW));
+      if (still) tour = Math.round(wantedTour);
+      else tour = Math.abs(gap) > CUT_AFTER ? wantedTour : tour + gap * (1 - Math.exp(-seconds * FOLLOW));
       path.poseAt(tour, pose);
     } else {
       flight.update(seconds, pose);
