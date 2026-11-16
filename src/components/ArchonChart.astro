@@ -1,0 +1,50 @@
+---
+// Archon's evaluation, drawn with blocks.
+// Numbers are from the Archon README: full test sets, same settings for both models.
+const benchmarks: [string, number, number][] = [
+  ['MMLU', 73.0, 73.0],
+  ['ARC-Challenge', 56.7, 56.9],
+  ['GSM8K', 88.7, 81.7],
+  ['IFEval', 85.2, 76.9],
+];
+// 186 blind comparisons, one block each.
+const votes = [
+  ...Array(38).fill('archon'),
+  ...Array(23).fill('tie'),
+  ...Array(125).fill('base'),
+];
+const summary =
+  'Accuracy in percent, base Qwen3-8B against Archon: ' +
+  benchmarks.map(([name, base, archon]) => `${name} ${base} and ${archon}`).join(', ') +
+  '. Blind comparison over 186 chats: Archon won 38, 23 were ties, the base model won 125.';
+---
+
+<div class="media chart" role="img" aria-label={summary}>
+  <p class="legend">
+    <span><i class="base"></i>Base Qwen3-8B</span>
+    <span><i class="archon"></i>Archon</span>
+    <span><i class="tie"></i>Tie</span>
+  </p>
+  <div>
+    <h4>Accuracy on four benchmarks, in percent</h4>
+    <div class="bars" style="margin-top:8px">
+      {
+        benchmarks.map(([name, base, archon]) => (
+          <>
+            <span>{name}</span>
+            <div class="two">
+              <div class="bar-row"><span class="base" style={`--v:${base}`} />{base.toFixed(1)}</div>
+              <div class="bar-row"><span class="archon" style={`--v:${archon}`} />{archon.toFixed(1)}</div>
+            </div>
+          </>
+        ))
+      }
+    </div>
+  </div>
+  <div>
+    <h4>186 blind comparisons, one block each</h4>
+    <div class="votes" style="margin-top:8px">
+      {votes.map((kind) => <i class={kind} />)}
+    </div>
+  </div>
+</div>

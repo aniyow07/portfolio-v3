@@ -1,0 +1,18 @@
+/* Design tokens: every colour, font and size the page uses is named here. */
+:root {
+  --space: #000;
+  --ink: #f3f0e6;
+  --dim: #a9aebd;
+  --panel: rgb(8 11 22 / 0.9);
+  --line: #343c58;
+  /* Changes from stop to stop: the colour of the body the camera is at. Set by src/ui/hud.ts. */
+  --accent: #ffd45e;
+
+  --font-pixel: 'Pixelify Sans Variable', 'Courier New', monospace;
+  --font-text: 'Archivo Variable', system-ui, sans-serif;
+
+  /* One "pixel" of the interface. Borders, notches and shadows are multiples of it. */
+  --px: 3px;
+  --gutter: clamp(16px, 4vw, 64px);
+  --card: 520px;
+}

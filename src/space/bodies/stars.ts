@@ -1,8 +1,8 @@
 // The night sky: 9,096 real stars from the Yale Bright Star Catalogue, each at
 // its true position with its true brightness and colour.
 //
-// Stars are drawn as points that ignore the camera's position, so they stay
-// infinitely far away however far the camera travels.
+// Stars are drawn as small crisp squares, like pixels, that ignore the
+// camera's position, so they stay infinitely far away however far it travels.
 
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, ShaderMaterial } from 'three';
 import { skyToScene } from '../coords';
@@ -22,9 +22,9 @@ const vertex = /* glsl */ `
 
     // Each magnitude is 2.512 times fainter. Compress that so faint stars stay visible.
     float flux = pow(2.512, -aMagnitude);
-    float size = clamp(1.1 + 2.6 * pow(flux, 0.33), 1.1, 9.0);
+    float size = floor(clamp(1.7 + 2.6 * pow(flux, 0.33), 1.0, 7.0));
     gl_PointSize = size * uPixelRatio;
-    vBrightness = clamp(0.2 + 0.95 * pow(flux, 0.42), 0.0, 1.6);
+    vBrightness = clamp(0.38 + 0.9 * pow(flux, 0.42), 0.0, 1.3);
     vColor = aColor;
   }
 `;
@@ -34,9 +34,7 @@ const fragment = /* glsl */ `
   varying float vBrightness;
 
   void main() {
-    float d = length(gl_PointCoord - 0.5) * 2.0;
-    float core = exp(-d * d * 4.5);
-    gl_FragColor = vec4(vColor * vBrightness * core, 1.0);
+    gl_FragColor = vec4(vColor * vBrightness, 1.0);
     #include <colorspace_fragment>
   }
 `;

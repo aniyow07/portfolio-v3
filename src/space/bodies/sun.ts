@@ -1,83 +1,99 @@
-// The Sun: a bright textured sphere plus a soft glare drawn as a sprite.
+// The Sun: a ball of glowing blocks plus a soft glare.
 //
-// There is no bloom pass anywhere in the scene. The glare is one additive
-// sprite whose size grows with the camera's distance, so the Sun still reads
-// as the brightest star in the sky when seen from Voyager.
+// There is no bloom pass anywhere in the scene. The glare is one flat square
+// that always faces the camera and is added on top of the picture. Its size
+// grows with the camera's distance, so the Sun still reads as the brightest
+// thing in the sky when seen from Voyager.
 
-import { AdditiveBlending, CanvasTexture, Color, Group, Mesh, ShaderMaterial, SphereGeometry, Sprite, SpriteMaterial, type Camera, type Texture } from 'three';
+import { AdditiveBlending, Group, Mesh, PlaneGeometry, ShaderMaterial, type Camera } from 'three';
 import { BODIES } from '../astronomy/bodies';
 import { radiusToScene } from '../astronomy/scale';
-import { worldVertex, finish } from '../shaders/common';
+import { loadPixels } from '../pixels';
+import { Blocks } from '../voxels';
 
-const fragment = /* glsl */ `
-  uniform sampler2D uMap;
-  uniform float uHasMap;
+/** Blocks across the Sun's diameter. */
+const BLOCKS = 40;
+
+const glareVertex = /* glsl */ `
+  uniform float uSize;
   varying vec2 vUv;
-  varying vec3 vNormalW;
-  varying vec3 vPositionW;
-
   void main() {
-    vec3 N = normalize(vNormalW);
-    vec3 V = normalize(cameraPosition - vPositionW);
-    float mu = max(dot(N, V), 0.0);
-    vec3 surface = mix(vec3(1.0, 0.72, 0.38), texture2D(uMap, vUv).rgb, uHasMap);
-    // Real limb darkening: the edge of the disc is cooler and dimmer than the centre.
-    vec3 color = surface * (0.45 + 0.75 * mu) * vec3(1.0, 0.86 + 0.14 * mu, 0.7 + 0.3 * mu) * 3.2;
-    gl_FragColor = vec4(color, 1.0);
-    ${finish}
+    vUv = uv;
+    // Start from the Sun's centre in camera space and spread the corners
+    // sideways, which keeps the square facing the camera.
+    vec4 centre = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+    centre.xy += position.xy * uSize;
+    gl_Position = projectionMatrix * centre;
   }
 `;
 
-/** A round falloff painted once on a small canvas, used as the glare's texture. */
-function glareTexture(): CanvasTexture {
-  const size = 256;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  const stops: [number, number][] = [[0, 1], [0.05, 0.85], [0.1, 0.42], [0.2, 0.16], [0.38, 0.055], [0.65, 0.014], [1, 0]];
-  for (const [at, alpha] of stops) gradient.addColorStop(at, `rgba(255, 238, 214, ${alpha})`);
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, size, size);
-  return new CanvasTexture(canvas);
-}
+const glareFragment = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    float r = length(vUv - 0.5) * 2.0;
+    float fade = smoothstep(1.0, 0.5, r);
+    float glow = 0.9 * exp(-r * r * 60.0) + 0.42 * exp(-r * 8.0) + 0.04 / (1.0 + r * r * 40.0);
+    gl_FragColor = vec4(vec3(1.0, 0.86, 0.6) * glow * fade, 1.0);
+    #include <colorspace_fragment>
+  }
+`;
 
 export interface Sun {
   group: Group;
   radius: number;
-  setMap(texture: Texture): void;
-  /** Keeps the glare readable at any distance. Call once per frame. */
-  update(camera: Camera): void;
+  /** Keeps the glare readable at any distance and turns the Sun slowly. Call once per frame. */
+  update(seconds: number, camera: Camera): void;
 }
 
 export function createSun(): Sun {
   const radius = radiusToScene(BODIES.sun.radiusKm);
   const group = new Group();
+  const ball = new Group();
+  ball.scale.setScalar((2 * radius) / BLOCKS);
+  group.add(ball);
 
-  const material = new ShaderMaterial({
-    vertexShader: worldVertex,
-    fragmentShader: fragment,
-    uniforms: { uMap: { value: null }, uHasMap: { value: 0 } },
+  loadPixels('sun').then((map) => {
+    const blocks = new Blocks();
+    const r = BLOCKS / 2;
+    for (let i = -r - 1; i <= r; i++) {
+      for (let j = -r - 1; j <= r; j++) {
+        for (let k = -r - 1; k <= r; k++) {
+          const x = i + 0.5;
+          const y = j + 0.5;
+          const z = k + 0.5;
+          const d = Math.hypot(x, y, z);
+          if (d > r || d <= r - 1.8) continue;
+          const u = 0.5 + Math.atan2(-z, x) / (2 * Math.PI);
+          const v = 0.5 - Math.asin(y / d) / Math.PI;
+          // The map's bright and dark patches become hot yellow and deeper orange blocks.
+          const heat = map.at(u, v)[0];
+          blocks.add(x, y, z, [1, 0.62 + 0.36 * heat, 0.12 + 0.5 * heat * heat]);
+        }
+      }
+    }
+    ball.add(blocks.build(false));
   });
-  group.add(new Mesh(new SphereGeometry(radius, 64, 32), material));
 
-  const glare = new Sprite(
-    new SpriteMaterial({ map: glareTexture(), color: new Color('#fff1dc'), blending: AdditiveBlending, depthWrite: false, transparent: true }),
-  );
+  const glareMaterial = new ShaderMaterial({
+    vertexShader: glareVertex,
+    fragmentShader: glareFragment,
+    uniforms: { uSize: { value: radius * 12 } },
+    blending: AdditiveBlending,
+    depthWrite: false,
+    transparent: true,
+  });
+  const glare = new Mesh(new PlaneGeometry(1, 1), glareMaterial);
+  glare.frustumCulled = false;
   glare.renderOrder = 5;
   group.add(glare);
 
   return {
     group,
     radius,
-    setMap(texture) {
-      material.uniforms.uMap.value = texture;
-      material.uniforms.uHasMap.value = 1;
-    },
-    update(camera) {
-      const distance = camera.position.length();
-      // Never smaller than a set share of the view, never smaller than the corona.
-      glare.scale.setScalar(Math.max(radius * 9, distance * 0.11));
+    update(seconds, camera) {
+      ball.rotation.y += seconds * 0.02;
+      // Never smaller than a set share of the view, and never smaller than the corona.
+      glareMaterial.uniforms.uSize.value = Math.max(radius * 10, camera.position.length() * 0.3);
     },
   };
 }

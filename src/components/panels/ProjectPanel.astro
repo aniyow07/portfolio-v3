@@ -1,0 +1,41 @@
+---
+// A project's mission card.
+import type { Project } from '../../content/types';
+import Media from '../Media.astro';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+---
+
+<div>
+  <h2>{project.title}</h2>
+  <p class="kind">{project.kind}, {project.meta}</p>
+</div>
+<p class="lead">{project.summary}</p>
+<Media media={project.media} />
+{project.note && <p class="small">{project.note}</p>}
+<dl class="facts">
+  {
+    project.facts.map((fact) => (
+      <div>
+        <dt>{fact.value}</dt>
+        <dd>{fact.label}</dd>
+      </div>
+    ))
+  }
+</dl>
+<details class="how">
+  <summary>How it works</summary>
+  <ul>
+    {project.how.map((step) => <li>{step}</li>)}
+  </ul>
+  <p>{project.result}</p>
+</details>
+<ul class="stack" aria-label="Built with">
+  {project.stack.map((item) => <li>{item}</li>)}
+</ul>
+<p class="links">
+  <a class="btn primary" href={project.repo} target="_blank" rel="noopener">View on GitHub</a>
+</p>

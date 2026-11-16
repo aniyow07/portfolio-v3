@@ -12,15 +12,15 @@ import { voyager1Position } from '../astronomy/voyager1';
 import { auToScene } from '../astronomy/scale';
 import { directionToScene, toScene } from '../coords';
 import type { Quality } from '../quality';
-import { loadMap } from '../textures';
 import { createMilkyWay } from './milkyWay';
 import { createOrbits, type Orbits } from './orbits';
 import { createPlanet, type Planet } from './planet';
+import { addSaturnRings } from './saturnRings';
 import { createStars } from './stars';
 import { createSun, type Sun } from './sun';
 import { createVoyager, type Voyager } from './voyager';
 
-/** How far the Moon sits from Earth in the scene (it would be inside Earth's glow at true scale). */
+/** How far the Moon sits from Earth in the scene (it would be inside Earth at true scale). */
 const MOON_DISTANCE = 1.9;
 /** Middle of the Kuiper belt, in AU. */
 export const KUIPER_AU = 42;
@@ -43,27 +43,26 @@ export interface SolarSystem {
 
 export async function createSolarSystem(quality: Quality, pixelRatio: number, date: Date): Promise<SolarSystem> {
   const root = new Group();
+  root.add(createMilkyWay());
 
-  const milkyWay = createMilkyWay();
-  root.add(milkyWay.mesh);
-  loadMap('milky-way', { size: quality.maps, wrap: false, mipmaps: false }).then(milkyWay.setMap);
-
-  const [stars, voyager] = await Promise.all([createStars(pixelRatio), createVoyager()]);
+  const stars = await createStars(pixelRatio);
+  const voyager = createVoyager();
   root.add(stars.points, voyager.anchor);
 
   const sun = createSun();
   root.add(sun.group);
-  loadMap('sun', { size: '2k' }).then(sun.setMap);
 
-  // Light for the standard materials (Voyager). Planets shade themselves.
-  // No distance falloff: the scene's distances are compressed, so real falloff would be wrong anyway.
-  root.add(new PointLight('#fff4e2', 3.2, 0, 0), new AmbientLight('#8fa6d8', 0.05));
+  // Sunlight for every block. No distance falloff: the scene's distances are
+  // compressed, so real falloff would leave the outer planets black.
+  // The ambient light keeps night sides readable, as games do.
+  root.add(new PointLight('#fff6e8', Math.PI * 1.15, 0, 0), new AmbientLight('#9db4ff', 0.5));
 
   const planets = {} as Record<PlanetId, Planet>;
   for (const id of PLANET_IDS) {
     planets[id] = createPlanet(id, quality);
     root.add(planets[id].anchor);
   }
+  addSaturnRings(planets.saturn);
   const moon = createPlanet('moon', quality, { spins: false });
   root.add(moon.anchor);
 
@@ -88,14 +87,14 @@ export async function createSolarSystem(quality: Quality, pixelRatio: number, da
     },
     update(seconds, camera) {
       for (const id of PLANET_IDS) planets[id].update(seconds);
-      sun.update(camera);
+      sun.update(seconds, camera);
     },
     positionOf(id, out = new Vector3()) {
       if (id === 'sun') return out.set(0, 0, 0);
       if (id === 'moon') return out.copy(moon.anchor.position);
       if (id === 'voyager1') return out.copy(voyager.anchor.position);
       if (id === 'kuiper') {
-        // A point in the belt on the line between the Sun and Voyager, pulled down into the ecliptic.
+        // A point in the belt under the line from the Sun to Voyager, down in the plane of the planets.
         out.copy(voyager.anchor.position).setY(0).normalize();
         return out.multiplyScalar(auToScene(KUIPER_AU));
       }

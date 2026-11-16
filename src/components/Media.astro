@@ -1,0 +1,46 @@
+---
+// A project's picture: a looping clip, a before/after pair, or Archon's results chart.
+import type { Media } from '../content/types';
+import ArchonChart from './ArchonChart.astro';
+
+interface Props {
+  media: Media;
+}
+const { media } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+{
+  media.kind === 'clip' && (
+    <div class:list={['media', { portrait: media.height > media.width }]}>
+      {/* Clips start when they scroll into view (src/ui/clips.ts). */}
+      <video
+        src={base + media.src}
+        poster={base + media.poster}
+        width={media.width}
+        height={media.height}
+        aria-label={media.alt}
+        muted
+        loop
+        playsinline
+        preload="none"
+        data-clip
+      />
+    </div>
+  )
+}
+{
+  media.kind === 'pair' && (
+    <div class="media pair">
+      <figure>
+        <img src={base + media.before} alt={media.alt} width={media.width} height={media.height} loading="lazy" />
+        <figcaption>{media.labels[0]}</figcaption>
+      </figure>
+      <figure>
+        <img src={base + media.after} alt="" width={media.width} height={media.height} loading="lazy" />
+        <figcaption>{media.labels[1]}</figcaption>
+      </figure>
+    </div>
+  )
+}
+{media.kind === 'archon-chart' && <ArchonChart />}

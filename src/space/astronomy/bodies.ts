@@ -38,3 +38,17 @@ export const BODIES: Record<PlanetId | 'sun' | 'moon', BodyFacts> = {
 
 /** Saturn's main rings, as multiples of Saturn's equatorial radius (C ring inner edge to A ring outer edge). */
 export const SATURN_RINGS = { inner: 1.239, outer: 2.27 } as const;
+
+/** Display name for any body the tour can visit. */
+export function bodyName(id: BodyId): string {
+  if (id === 'voyager1') return 'Voyager 1';
+  if (id === 'kuiper') return 'Kuiper belt';
+  return BODIES[id].name;
+}
+
+/** Accent colour for any body the tour can visit. */
+export function bodyAccent(id: BodyId): string {
+  if (id === 'voyager1') return '#ffd45e';
+  if (id === 'kuiper') return '#bfe3ff';
+  return BODIES[id].accent;
+}

@@ -1,12 +1,13 @@
-// The planets' orbits, drawn as thin lines.
+// The planets' orbits, drawn as dashed lines like the paths on a game map.
 //
 // Each line is brightest just behind its planet and fades around the orbit,
 // like a wake, which also shows which way the planet is travelling.
 
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Color, Group, LineLoop, ShaderMaterial } from 'three';
 import { BODIES } from '../astronomy/bodies';
-import { PLANET_IDS, type PlanetId } from '../astronomy/elements';
+import { ELEMENTS, PLANET_IDS, type PlanetId } from '../astronomy/elements';
 import { orbitPath } from '../astronomy/ephemeris';
+import { auToScene, radiusToScene } from '../astronomy/scale';
 import { toScene } from '../coords';
 
 const STEPS = 720;
@@ -24,6 +25,8 @@ const fragment = /* glsl */ `
   uniform vec3 uColor;
   uniform vec3 uAccent;
   uniform float uOpacity;
+  uniform float uGap;
+  uniform float uDashes;
   varying float vAlong;
 
   void main() {
@@ -31,7 +34,10 @@ const fragment = /* glsl */ `
     // so values near 1 are the stretch the planet has just left.
     float wake = pow(vAlong, 4.0);
     vec3 color = mix(uColor, uAccent, wake);
-    gl_FragColor = vec4(color * (0.2 + 0.8 * wake) * uOpacity, 1.0);
+    // Leave a gap around the planet so the line does not run through it.
+    float clear = step(uGap * 1.5, min(vAlong, 1.0 - vAlong));
+    float dash = step(0.38, fract(vAlong * uDashes));
+    gl_FragColor = vec4(color * (0.28 + 0.72 * wake) * uOpacity * clear * dash, 1.0);
     #include <colorspace_fragment>
   }
 `;
@@ -60,7 +66,11 @@ export function createOrbits(date: Date): Orbits {
       uniforms: {
         uColor: { value: new Color('#8ea3c7') },
         uAccent: { value: new Color(BODIES[id].accent) },
-        uOpacity: { value: 0.55 },
+        uOpacity: { value: 0.7 },
+        // Longer orbits get more dashes, so every dash is about the same length.
+        uDashes: { value: Math.round(auToScene(ELEMENTS[id].a[0]) * 2.4) },
+        // Share of the orbit to leave empty on each side of the planet: about two planet radii.
+        uGap: { value: (2 * radiusToScene(BODIES[id].radiusKm)) / (2 * Math.PI * auToScene(ELEMENTS[id].a[0])) },
       },
       blending: AdditiveBlending,
       depthWrite: false,

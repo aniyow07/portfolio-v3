@@ -1,24 +1,25 @@
-// One planet or moon: a textured sphere standing on its real pole, an optional
-// atmosphere shell, and a slow spin.
+// One planet or moon, built from blocks.
+//
+// The body is a hollow ball of cubes. Each cube looks up its colour on the
+// real surface map at its own latitude and longitude, so the blocky Earth
+// still has its continents and the blocky Jupiter its bands.
 //
 // Object layout:
 //   anchor   moves to the body's position in the scene
 //   └ tilt   stands the body up along its real north pole
-//     ├ surface   the sphere; spins around its own axis
-//     ├ haze      the atmosphere shell (does not spin)
-//     └ ...       anything else in the equatorial plane, such as Saturn's rings
+//     ├ spin    holds the surface blocks; turns around the body's own axis
+//     ├ clouds  (Earth) a second, slower layer of white blocks
+//     └ ...     anything else in the equatorial plane, such as Saturn's rings
 
-import { AdditiveBlending, BackSide, Color, Group, Mesh, ShaderMaterial, SphereGeometry, Vector3, type IUniform, type Texture } from 'three';
+import { Group } from 'three';
 import { BODIES } from '../astronomy/bodies';
 import type { PlanetId } from '../astronomy/elements';
 import { radiusToScene } from '../astronomy/scale';
 import { poleQuaternion } from '../coords';
+import { loadPixels, type Pixels } from '../pixels';
 import type { Quality } from '../quality';
-import { atmosphereFragment } from '../shaders/atmosphere';
-import { worldVertex } from '../shaders/common';
-import { planetFragment } from '../shaders/planet';
-import { loadMap } from '../textures';
-import { LOOKS } from './looks';
+import { Blocks } from '../voxels';
+import { LOOKS, type Look } from './looks';
 
 /** Seconds of real time for one spin of the fastest and slowest bodies on screen. */
 const FASTEST_SPIN = 70;
@@ -28,97 +29,124 @@ export interface Planet {
   id: PlanetId | 'moon';
   anchor: Group;
   tilt: Group;
-  /** Radius in scene units (equatorial). */
+  spin: Group;
+  /** Radius in scene units. */
   radius: number;
-  material: ShaderMaterial;
+  /** Edge length of one block in scene units. */
+  blockSize: number;
   /** Advances the spin. `seconds` is real time since the last frame. */
   update(seconds: number): void;
 }
 
-export interface PlanetOverrides {
-  /** Replaces the standard surface shader (Earth uses this). */
-  fragment?: string;
-  uniforms?: Record<string, IUniform>;
-  /** Tidally locked bodies do not spin on their own. */
-  spins?: boolean;
+/** Map coordinates for a direction from the body's centre. Longitude 0 faces +X and east runs towards -Z. */
+function mapCoords(x: number, y: number, z: number, length: number): [number, number] {
+  return [0.5 + Math.atan2(-z, x) / (2 * Math.PI), 0.5 - Math.asin(y / length) / Math.PI];
 }
 
-export function createPlanet(id: PlanetId | 'moon', quality: Quality, overrides: PlanetOverrides = {}): Planet {
+const luminance = (c: readonly number[]) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+
+function saturate(c: readonly number[], amount: number): [number, number, number] {
+  const grey = luminance(c);
+  const fix = (v: number) => Math.min(1, Math.max(0, grey + (v - grey) * amount));
+  return [fix(c[0]), fix(c[1]), fix(c[2])];
+}
+
+/** A cheap repeatable random number for a block position, so blocks get a slight, stable shade variation. */
+function jitter(x: number, y: number, z: number): number {
+  const n = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453;
+  return n - Math.floor(n);
+}
+
+/** Fills a ball of blocks. `n` is the number of blocks across. */
+function surfaceBlocks(n: number, look: Look, colours: Pixels, water: Pixels | null): Blocks {
+  const blocks = new Blocks();
+  const r = n / 2;
+  const reach = Math.ceil(r) + 1;
+  for (let i = -reach; i <= reach; i++) {
+    for (let j = -reach; j <= reach; j++) {
+      for (let k = -reach; k <= reach; k++) {
+        const x = i + 0.5;
+        const y = j + 0.5;
+        const z = k + 0.5;
+        const d = Math.hypot(x, y, z);
+        if (d > r + 1 || d < r - 2.2) continue;
+        const [u, v] = mapCoords(x, y, z, d);
+        const colour = colours.at(u, v);
+        let raised = 0;
+        if (look.relief === 'bright') raised = luminance(colour) > 0.42 ? 1 : 0;
+        if (look.relief === 'land') raised = water!.at(u, v)[0] < 0.5 ? 1 : 0;
+        const top = r + raised - 1;
+        // Keep a shell two blocks thick so no gaps show between the steps.
+        if (d > top + 1 || d <= top - 1.2) continue;
+        const shade = 0.93 + 0.14 * jitter(i, j, k);
+        const [red, green, blue] = saturate(colour, look.saturation);
+        blocks.add(x, y, z, [red * shade, green * shade, blue * shade]);
+      }
+    }
+  }
+  return blocks;
+}
+
+function cloudBlocks(n: number, clouds: Pixels): Blocks {
+  const blocks = new Blocks();
+  const r = n / 2 + 1.6;
+  const reach = Math.ceil(r) + 1;
+  for (let i = -reach; i <= reach; i++) {
+    for (let j = -reach; j <= reach; j++) {
+      for (let k = -reach; k <= reach; k++) {
+        const x = i + 0.5;
+        const y = j + 0.5;
+        const z = k + 0.5;
+        const d = Math.hypot(x, y, z);
+        if (d > r + 0.5 || d <= r - 0.5) continue;
+        const [u, v] = mapCoords(x, y, z, d);
+        if (clouds.at(u, v)[0] < 0.5) continue;
+        blocks.add(x, y, z, [1, 1, 1], [1, 1, 1]);
+      }
+    }
+  }
+  return blocks;
+}
+
+export function createPlanet(id: PlanetId | 'moon', quality: Quality, options: { spins?: boolean } = {}): Planet {
   const facts = BODIES[id];
   const look = LOOKS[id];
   const radius = radiusToScene(facts.radiusKm);
+  const n = Math.max(14, Math.round(look.blocks * quality.blockScale));
+  const blockSize = (2 * radius) / n;
 
   const anchor = new Group();
   const tilt = new Group();
   tilt.quaternion.copy(poleQuaternion(facts.pole));
   anchor.add(tilt);
+  const spin = new Group();
+  spin.scale.setScalar(blockSize);
+  tilt.add(spin);
+  const cloudLayer = new Group();
+  cloudLayer.scale.setScalar(blockSize);
+  tilt.add(cloudLayer);
 
-  const material = new ShaderMaterial({
-    vertexShader: worldVertex,
-    fragmentShader: overrides.fragment ?? planetFragment,
-    uniforms: {
-      uMap: { value: null },
-      uTint: { value: new Color(0.35, 0.35, 0.35) },
-      uWrap: { value: look.wrap },
-      uLimb: { value: look.limb },
-      uRegolith: { value: look.regolith },
-      uSunlight: { value: 1.25 },
-      uRim: { value: new Color(look.rim) },
-      uRimStrength: { value: look.rimStrength },
-      uRingMap: { value: null },
-      uRingCenter: { value: new Vector3() },
-      uRingNormal: { value: new Vector3(0, 1, 0) },
-      uRingInner: { value: 0 },
-      uRingOuter: { value: 0 },
-      ...overrides.uniforms,
+  // The blocks are added when the map has loaded. Until then the body is simply not there yet.
+  Promise.all([loadPixels(look.map), look.relief === 'land' ? loadPixels('earth-water') : null, look.clouds ? loadPixels('earth-clouds') : null]).then(
+    ([colours, water, clouds]) => {
+      spin.add(surfaceBlocks(n, look, colours, water).build());
+      if (clouds) cloudLayer.add(cloudBlocks(n, clouds).build());
     },
-  });
-
-  const segments = quality.sphereSegments;
-  const surface = new Mesh(new SphereGeometry(radius, segments, segments / 2), material);
-  surface.scale.y = 1 - facts.flattening;
-  tilt.add(surface);
-
-  if (look.atmosphere) {
-    const { color, strength, power, scale } = look.atmosphere;
-    const haze = new Mesh(
-      new SphereGeometry(radius * scale, 64, 32),
-      new ShaderMaterial({
-        vertexShader: worldVertex,
-        fragmentShader: atmosphereFragment,
-        uniforms: {
-          uColor: { value: new Color(color) },
-          uStrength: { value: strength },
-          uPower: { value: power },
-          uEdgeMax: { value: Math.sqrt(1 - 1 / (scale * scale)) },
-        },
-        side: BackSide,
-        blending: AdditiveBlending,
-        depthWrite: false,
-        transparent: true,
-      }),
-    );
-    haze.scale.y = 1 - facts.flattening;
-    tilt.add(haze);
-  }
-
-  // Until the map arrives the body is a plain grey ball; then it fades to full colour.
-  loadMap(look.map, { size: look.detailed ? quality.maps : '2k', anisotropy: quality.anisotropy }).then((texture: Texture) => {
-    material.uniforms.uMap.value = texture;
-    material.uniforms.uTint.value.setRGB(1, 1, 1);
-  });
+  );
 
   const spinSeconds = Math.min(SLOWEST_SPIN, Math.max(FASTEST_SPIN, Math.abs(facts.rotationHours) * 7));
-  const spinRate = overrides.spins === false ? 0 : (Math.sign(facts.rotationHours) * 2 * Math.PI) / spinSeconds;
+  const spinRate = options.spins === false ? 0 : (Math.sign(facts.rotationHours) * 2 * Math.PI) / spinSeconds;
 
   return {
     id,
     anchor,
     tilt,
+    spin,
     radius,
-    material,
+    blockSize,
     update(seconds) {
-      surface.rotation.y += spinRate * seconds;
+      spin.rotation.y += spinRate * seconds;
+      cloudLayer.rotation.y += spinRate * seconds * 1.25;
     },
   };
 }

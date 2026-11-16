@@ -1,11 +1,12 @@
-// The faint band of the Milky Way behind the stars.
+// The faint band of the Milky Way behind the stars, drawn in big pixels.
 //
 // The map is an all-sky panorama in galactic coordinates. The shader turns
 // each view direction into galactic longitude and latitude and looks the map
-// up there, so the galaxy lines up with the catalogue stars drawn on top
-// (checked: the map's own stars land on the catalogue positions).
+// up there, so the galaxy sits where it really is among the catalogue stars.
+// The lookup is snapped to a coarse grid, which gives the chunky pixel look.
 
-import { BackSide, Matrix3, Mesh, ShaderMaterial, SphereGeometry, type Texture } from 'three';
+import { BackSide, LinearFilter, Matrix3, Mesh, ShaderMaterial, SphereGeometry, SRGBColorSpace, TextureLoader } from 'three';
+import { mapUrl } from '../pixels';
 
 const vertex = /* glsl */ `
   varying vec3 vDirection;
@@ -24,6 +25,8 @@ const fragment = /* glsl */ `
   varying vec3 vDirection;
 
   const float PI = 3.141592653589793;
+  /** Sky pixels around the full circle. */
+  const float GRID = 420.0;
 
   void main() {
     vec3 g = uSceneToGalactic * normalize(vDirection);
@@ -31,9 +34,11 @@ const fragment = /* glsl */ `
     float lat = asin(clamp(g.z, -1.0, 1.0));
     // The galactic centre is in the middle of the map and longitude runs to the left.
     vec2 uv = vec2(0.5 - lon / (2.0 * PI), 0.5 - lat / PI);
+    uv = (floor(uv * vec2(GRID, GRID * 0.5)) + 0.5) / vec2(GRID, GRID * 0.5);
     vec3 sky = texture2D(uMap, uv).rgb;
-    // The map is very dark. Lift it, and let only the glow through, not the black.
-    gl_FragColor = vec4(sky * uGain, 1.0);
+    // Keep only a few brightness steps, like a limited game palette.
+    sky = floor(sky * uGain * 14.0) / 14.0;
+    gl_FragColor = vec4(sky, 1.0);
     #include <colorspace_fragment>
   }
 `;
@@ -54,12 +59,7 @@ function sceneToGalactic(): Matrix3 {
   return equatorialToGalactic.multiply(eclipticToEquatorial).multiply(sceneToEcliptic);
 }
 
-export interface MilkyWay {
-  mesh: Mesh;
-  setMap(texture: Texture): void;
-}
-
-export function createMilkyWay(): MilkyWay {
+export function createMilkyWay(): Mesh {
   const material = new ShaderMaterial({
     vertexShader: vertex,
     fragmentShader: fragment,
@@ -72,14 +72,15 @@ export function createMilkyWay(): MilkyWay {
     depthTest: false,
     depthWrite: false,
   });
+  new TextureLoader().load(mapUrl('milky-way'), (texture) => {
+    texture.colorSpace = SRGBColorSpace;
+    texture.generateMipmaps = false;
+    texture.minFilter = LinearFilter;
+    material.uniforms.uMap.value = texture;
+    material.uniforms.uGain.value = 1.5;
+  });
   const mesh = new Mesh(new SphereGeometry(1, 48, 24), material);
   mesh.frustumCulled = false;
   mesh.renderOrder = -100;
-  return {
-    mesh,
-    setMap(texture) {
-      material.uniforms.uMap.value = texture;
-      material.uniforms.uGain.value = 1.7;
-    },
-  };
+  return mesh;
 }

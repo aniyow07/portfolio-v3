@@ -1,0 +1,40 @@
+---
+// Pull requests to other people's projects.
+// The list is a snapshot in src/content/contributions.json.
+import contributions from '../../content/contributions.json';
+
+interface PullRequest { title: string; url: string; state: string; date: string }
+interface Repo { repo: string; url: string; stars: number; merged: number; open: number; prs: PullRequest[] }
+
+const repos = contributions as Repo[];
+const merged = repos.reduce((n, r) => n + r.merged, 0);
+const open = repos.reduce((n, r) => n + r.open, 0);
+const stars = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k stars` : `${n} stars`);
+---
+
+<h2>Open source</h2>
+<p class="lead">Pull requests I have made to other people's projects.</p>
+<p class="tally">
+  <span class="merged">{merged} merged</span>
+  <span class="open">{open} open</span>
+</p>
+<div class="repos">
+  {
+    repos.map((repo) => (
+      <div>
+        <h3>
+          <a href={repo.url} target="_blank" rel="noopener">{repo.repo.split('/')[1]}</a>
+          <span>{stars(repo.stars)}</span>
+        </h3>
+        <ul>
+          {repo.prs.map((pr) => (
+            <li class={pr.state}>
+              <a href={pr.url} target="_blank" rel="noopener">{pr.title}</a>
+              <span class="sr">({pr.state})</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</div>

@@ -3,16 +3,12 @@
 export interface Quality {
   /** Upper limit for the canvas pixel ratio. */
   maxPixelRatio: number;
-  /** Which map size to load for bodies the tour stops at. */
-  maps: '2k' | '4k';
-  /** Segments around a planet's sphere. */
-  sphereSegments: number;
+  /** Multiplies the number of blocks across every planet. Below 1 gives chunkier, cheaper planets. */
+  blockScale: number;
   /** Small bodies drawn in each belt. */
   beltPoints: number;
   /** Tumbling rocks near the camera at the Kuiper belt stop. */
   rocks: number;
-  /** Anisotropic filtering for planet maps. */
-  anisotropy: number;
 }
 
 export function pickQuality(): Quality {
@@ -20,7 +16,7 @@ export function pickQuality(): Quality {
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   const lowMemory = ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 4;
   if (narrow || coarse || lowMemory) {
-    return { maxPixelRatio: 1.75, maps: '2k', sphereSegments: 64, beltPoints: 2500, rocks: 60, anisotropy: 2 };
+    return { maxPixelRatio: 1.75, blockScale: 0.72, beltPoints: 1500, rocks: 50 };
   }
-  return { maxPixelRatio: 2, maps: '4k', sphereSegments: 128, beltPoints: 7000, rocks: 140, anisotropy: 8 };
+  return { maxPixelRatio: 2, blockScale: 1, beltPoints: 4000, rocks: 120 };
 }

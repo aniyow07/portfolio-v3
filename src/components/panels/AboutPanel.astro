@@ -1,0 +1,44 @@
+---
+// Education, experience and skills.
+import { about } from '../../content/about';
+const { education, experience } = about;
+---
+
+<h2>About</h2>
+<p class="lead">{about.bio}</p>
+<dl class="rows">
+  <div>
+    <dt>Studying</dt>
+    <dd>{education.degree}, {education.school}. {education.years}. {education.grade}.</dd>
+  </div>
+  <div>
+    <dt>{experience.role}, {experience.dates}</dt>
+    <dd>
+      {experience.place}
+      <ul>
+        {experience.points.map((point) => <li>{point}</li>)}
+      </ul>
+    </dd>
+  </div>
+  <div>
+    <dt>Achievements</dt>
+    <dd>
+      <ul>
+        {about.achievements.map((item) => <li>{item}</li>)}
+      </ul>
+    </dd>
+  </div>
+</dl>
+<details class="how">
+  <summary>Skills</summary>
+  <dl class="rows" style="margin-top:10px">
+    {
+      about.skills.map((skill) => (
+        <div>
+          <dt>{skill.group}</dt>
+          <dd>{skill.items}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</details>

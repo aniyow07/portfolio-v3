@@ -10,19 +10,19 @@
     "test": "vitest run",
     "assets:textures": "node tools/build-textures.mjs",
     "assets:stars": "node tools/build-stars.mjs",
-    "assets:voyager": "node tools/build-voyager.mjs",
-    "assets": "npm run assets:textures && npm run assets:stars && npm run assets:voyager"
+    "assets": "npm run assets:textures && npm run assets:stars"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "@fontsource-variable/archivo": "^5.3.0",
+    "@fontsource-variable/pixelify-sans": "^5.3.0",
     "astro": "^7.3.8",
     "three": "^0.187.0",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@gltf-transform/cli": "^4.5.1",
     "@types/three": "^0.187.0",
+    "playwright-core": "^1.65.1",
     "sharp": "^0.35.5",
     "vitest": "^5.1.0"
   }

@@ -1,0 +1,18 @@
+---
+// The opening card: who this is and where to go next.
+import { site } from '../../content/site';
+const base = import.meta.env.BASE_URL;
+---
+
+<h1>{site.name}</h1>
+<p class="lead">{site.intro} {site.lookingFor}</p>
+<p class="links">
+  <a class="btn primary" href={base + site.links.resume} target="_blank" rel="noopener">Resume</a>
+  <a class="btn" href={site.links.github} target="_blank" rel="noopener">GitHub</a>
+  <a class="btn" href={site.links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+  <a class="btn" href={`mailto:${site.links.email}`}>Email</a>
+</p>
+<p class="small" data-needs-space>
+  Scroll to fly from Voyager 1 through the solar system, one project per planet. Or press Fly Voyager and steer it yourself.
+  The planets are where they really are today. Distances and sizes are squeezed to fit.
+</p>
