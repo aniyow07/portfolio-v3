@@ -1,0 +1,26 @@
+---
+// Temporary page while the scene is being built: just the canvas.
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sai Anirudh</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: #000; }
+      canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+    </style>
+  </head>
+  <body>
+    <canvas id="space"></canvas>
+    <script>
+      import { startSpace } from '../space';
+      const canvas = document.getElementById('space') as HTMLCanvasElement;
+      startSpace(canvas).then((space) => {
+        (window as any).space = space;
+        space.look('saturn', [6, 2, 8]);
+      });
+    </script>
+  </body>
+</html>
