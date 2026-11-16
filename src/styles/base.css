@@ -2,26 +2,25 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html { background: var(--space); color: var(--ink); -webkit-text-size-adjust: 100%; }
-body { margin: 0; font: 400 17px/1.55 var(--font-text); overflow-x: hidden; }
+body { margin: 0; font: 500 17px/1.5 var(--font-pixel); overflow-x: hidden; }
 
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img, video { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: var(--px) solid var(--accent); outline-offset: var(--px); }
+:focus-visible { outline: var(--px) solid #fff; outline-offset: 2px; }
 
-.dim { color: var(--dim); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 #space { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; opacity: 0; transition: opacity 0.8s; }
 html.space-ready #space { opacity: 1; }
 main { position: relative; z-index: 1; }
 
-/* Without WebGL the page is a plain dark page: no canvas, no flight gaps. */
-html.no-space #space, html.no-space .hud, html.no-space .rail, html.no-space #labels, html.no-space [data-play] { display: none; }
-html.no-space .stop { min-height: 0; margin-bottom: 0; padding-top: 56px; padding-bottom: 24px; justify-content: center; }
-html.no-space .stop:first-child { padding-top: 120px; }
+/* Without WebGL the page is a plain page: no canvas, no flight gaps. */
+html.no-space #space, html.no-space .hud, html.no-space #labels, html.no-space [data-play], html.no-space [data-needs-space] { display: none; }
+html.no-space .stop { min-height: 0; margin-bottom: 0; padding-top: 40px; padding-bottom: 16px; justify-content: center; }
+html.no-space .stop:first-child { padding-top: 110px; }
 
 @media (prefers-reduced-motion: reduce) {
   #space { transition: none; }

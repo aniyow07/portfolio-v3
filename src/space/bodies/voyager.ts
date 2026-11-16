@@ -1,6 +1,6 @@
 // Voyager 1, built from blocks.
 //
-// The layout follows the real probe: the big white dish, the ten-sided bus
+// Coloured like a patched-together wooden ship. The layout follows the real probe: the big white dish, the ten-sided bus
 // under it with the golden record on its side, the three power units (RTGs)
 // on one boom, the science instruments on the opposite boom, the very long
 // magnetometer boom, and two whip antennas.
@@ -16,10 +16,10 @@ const DISH_AXIS = new Vector3(0, 1, 0);
 /** Turn around the dish axis, in radians. Chosen so the long boom sweeps up and away in the opening shot. */
 const ROLL = -0.9;
 
-const WHITE = hex('#f4f1e8');
-const SHADE = hex('#d9d5c8');
-const DARK = hex('#2b2e38');
-const STEEL = hex('#8a8f9c');
+const WHITE = hex('#fff3dc');
+const SHADE = hex('#e8d9bb');
+const DARK = hex('#6b4428');
+const STEEL = hex('#b39a7c');
 const GOLD = hex('#e2a93b');
 const BRIGHT_GOLD = hex('#ffd45e');
 const BLACK = hex('#15161b');

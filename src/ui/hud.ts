@@ -1,9 +1,7 @@
 // The readouts that follow the camera: distance from the Sun, light travel
-// time, which stop is current, and the accent colour of the body in view.
+// time, and which hotbar slot is current.
 
-import type { Stop } from '../content/tour';
 import type { Space } from '../space';
-import { bodyAccent } from '../space/astronomy/bodies';
 
 function formatLight(seconds: number): string {
   if (seconds < 90) return `${Math.round(seconds)} s`;
@@ -13,10 +11,10 @@ function formatLight(seconds: number): string {
   return `${hours} h ${Math.round(minutes - hours * 60)} min`;
 }
 
-export function startHud(space: Space, stops: Stop[]): void {
+export function startHud(space: Space): void {
   const distance = document.querySelector<HTMLElement>('[data-hud="distance"]');
   const light = document.querySelector<HTMLElement>('[data-hud="light"]');
-  const rail = [...document.querySelectorAll<HTMLAnchorElement>('.rail a')];
+  const slots = [...document.querySelectorAll<HTMLAnchorElement>('.hotbar a')];
   let shownStop = -1;
   let shownDistance = '';
 
@@ -32,8 +30,7 @@ export function startHud(space: Space, stops: Stop[]): void {
     const stop = Math.round(state.tour);
     if (stop !== shownStop) {
       shownStop = stop;
-      document.documentElement.style.setProperty('--accent', bodyAccent(stops[stop].body));
-      rail.forEach((link, i) => link.setAttribute('aria-current', String(i === stop)));
+      slots.forEach((slot, i) => slot.setAttribute('aria-current', String(i === stop)));
     }
   });
 }

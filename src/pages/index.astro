@@ -10,7 +10,7 @@ import ProjectPanel from '../components/panels/ProjectPanel.astro';
 import { PROJECTS } from '../content/projects';
 import { site } from '../content/site';
 import { TOUR } from '../content/tour';
-import { bodyName } from '../space/astronomy/bodies';
+import { bodyAccent, bodyName } from '../space/astronomy/bodies';
 
 const base = import.meta.env.BASE_URL;
 ---
@@ -21,10 +21,6 @@ const base = import.meta.env.BASE_URL;
   <header class="bar">
     <a class="name" href="#top">{site.name}</a>
     <nav aria-label="Main">
-      <a href="#about">About</a>
-      <a href="#open-source">Open source</a>
-      <a href="#archon">Projects</a>
-      <a href="#contact">Contact</a>
       <a class="btn" href={base + site.links.resume} target="_blank" rel="noopener">Resume</a>
       <button class="btn primary" type="button" data-play>Fly Voyager</button>
     </nav>
@@ -34,50 +30,63 @@ const base = import.meta.env.BASE_URL;
     {
       TOUR.map((stop, index) => (
         <section class="stop" id={stop.id} data-side={stop.side} data-body={stop.body}>
-          <div class="card">
-            <p class="where">
-              <span>{bodyName(stop.body)}</span>
-              <span class="count">Stop {index + 1} of {TOUR.length}</span>
-            </p>
-            {stop.panel === 'hero' && <HeroPanel />}
-            {stop.panel === 'about' && <AboutPanel />}
+          {stop.panel === 'hero' ? (
+            <div class="title">
+              <HeroPanel />
+            </div>
+          ) : (
+            <div class="card" style={`--accent:${bodyAccent(stop.body)}`}>
+              <p class="where">
+                <span class="place">{bodyName(stop.body)}</span>
+                <span>Stop {index + 1} of {TOUR.length}</span>
+              </p>
+              {stop.panel === 'about' && <AboutPanel />}
             {stop.panel === 'open-source' && <OpenSourcePanel />}
             {stop.panel === 'project' && <ProjectPanel project={PROJECTS[stop.id]} />}
-            {stop.panel === 'contact' && <ContactPanel />}
-          </div>
+              {stop.panel === 'contact' && <ContactPanel />}
+            </div>
+          )}
         </section>
       ))
     }
   </main>
 
-  <!-- Readouts that follow the camera. Filled in by src/ui/hud.ts. -->
-  <dl class="hud" aria-hidden="true">
-    <div><dt>From the Sun</dt><dd data-hud="distance">0 AU</dd></div>
-    <div><dt>Light takes</dt><dd data-hud="light">0 min</dd></div>
-  </dl>
-
-  <nav class="rail" aria-label="Stops">
-    {TOUR.map((stop) => <a href={`#${stop.id}`}><span>{stop.label}</span></a>)}
-  </nav>
+  <!-- Readouts that follow the camera, and the hotbar: one slot per stop. Driven by src/ui/hud.ts. -->
+  <div class="hud">
+    <p class="readout" aria-hidden="true">
+      <span>From the Sun <b data-hud="distance">0 AU</b></span>
+      <span>Light takes <b data-hud="light">0 min</b></span>
+    </p>
+    <nav class="hotbar" aria-label="Stops">
+      {
+        TOUR.map((stop) => (
+          <a href={`#${stop.id}`} style={`--c:${bodyAccent(stop.body)}`}>
+            <i />
+            <span>{stop.label}</span>
+          </a>
+        ))
+      }
+    </nav>
+  </div>
 
   <div id="labels" aria-hidden="true"></div>
 
   <!-- Shown only while flying. Wired up by src/ui/play.ts. -->
   <div class="play">
     <p class="keys">
-      <b>W</b> go, <b>S</b> reverse, <b>A D</b> turn, <b>arrow keys</b> up and down, <b>Shift</b> boost, <b>Esc</b> back to the tour
+      <b>Mouse</b> look <b>W</b> go <b>S</b> reverse <b>A</b> <b>D</b> turn <b>Shift</b> boost <b>E</b> open <b>Esc</b> back
     </p>
     <button class="btn primary prompt" type="button" data-open hidden></button>
     <p class="speed"><span data-speed>0</span> u/s</p>
     <div class="pad left">
-      <span></span><button type="button" data-key="up" aria-label="Nose up">^</button><span></span>
-      <button type="button" data-key="left" aria-label="Turn left">&lt;</button>
-      <button type="button" data-key="down" aria-label="Nose down">v</button>
-      <button type="button" data-key="right" aria-label="Turn right">&gt;</button>
+      <span></span><button class="btn" type="button" data-key="up" aria-label="Nose up">^</button><span></span>
+      <button class="btn" type="button" data-key="left" aria-label="Turn left">&lt;</button>
+      <button class="btn" type="button" data-key="down" aria-label="Nose down">v</button>
+      <button class="btn" type="button" data-key="right" aria-label="Turn right">&gt;</button>
     </div>
     <div class="pad right">
-      <button type="button" data-key="boost">Boost</button>
-      <button type="button" data-key="go">Go</button>
+      <button class="btn" type="button" data-key="boost">Boost</button>
+      <button class="btn primary" type="button" data-key="go">Go</button>
     </div>
   </div>
 

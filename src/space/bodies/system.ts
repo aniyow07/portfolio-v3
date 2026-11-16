@@ -56,7 +56,7 @@ export async function createSolarSystem(quality: Quality, pixelRatio: number, da
   // Sunlight for every block. No distance falloff: the scene's distances are
   // compressed, so real falloff would leave the outer planets black.
   // The ambient light keeps night sides readable, as games do.
-  root.add(new PointLight('#fff6e8', Math.PI * 1.15, 0, 0), new AmbientLight('#9db4ff', 0.5));
+  root.add(new PointLight('#fff6e8', Math.PI * 1.15, 0, 0), new AmbientLight('#ffd9b0', 0.85));
 
   const planets = {} as Record<PlanetId, Planet>;
   for (const id of PLANET_IDS) {
