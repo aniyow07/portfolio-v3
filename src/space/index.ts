@@ -45,6 +45,8 @@ export interface Space {
   setMode(mode: 'tour' | 'play'): void;
   /** Play mode: the pilot's current input. */
   steer(input: FlightInput): void;
+  /** Play mode: turn the ship by a mouse movement, in pixels. */
+  look(dx: number, dy: number): void;
   onFrame(listener: (state: FrameState) => void): void;
   dispose(): void;
 }
@@ -61,7 +63,8 @@ export async function startSpace(canvas: HTMLCanvasElement, stops: Stop[]): Prom
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NeutralToneMapping;
-  renderer.setClearColor(0x000000, 1);
+  // Deep teal instead of flat black: space in this world is cosy, not empty.
+  renderer.setClearColor(0x04121c, 1);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(38, 1, 0.05, 6000);
@@ -71,7 +74,7 @@ export async function startSpace(canvas: HTMLCanvasElement, stops: Stop[]): Prom
 
   // A soft light that travels with the camera, so the side of Voyager facing
   // us is never a black silhouette.
-  const fill = new DirectionalLight('#cfe0ff', 1.1);
+  const fill = new DirectionalLight('#ffe9cf', 1.2);
   scene.add(fill, fill.target);
 
   const path = createTourPath(system, stops);
@@ -189,6 +192,9 @@ export async function startSpace(canvas: HTMLCanvasElement, stops: Stop[]): Prom
     },
     steer(input) {
       flight.steer(input);
+    },
+    look(dx, dy) {
+      flight.look(dx, dy);
     },
     onFrame(listener) {
       listeners.push(listener);

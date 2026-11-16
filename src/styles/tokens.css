@@ -1,18 +1,34 @@
-/* Design tokens: every colour, font and size the page uses is named here. */
+/* Design tokens: every colour, font and size the page uses is named here.
+   The look is a block-world game with the warmth of Outer Wilds: dark wood
+   panels with a bevel, cream text, campfire orange, and deep teal space. */
 :root {
-  --space: #000;
-  --ink: #f3f0e6;
-  --dim: #a9aebd;
-  --panel: rgb(8 11 22 / 0.9);
-  --line: #343c58;
-  /* Changes from stop to stop: the colour of the body the camera is at. Set by src/ui/hud.ts. */
-  --accent: #ffd45e;
+  --space: #04121c;
+  /* Text drawn straight on space (title, HUD). */
+  --ink: #fbeed8;
+  --shadow: #2a140a;
+
+  /* Panels: dark wood with a lighter top edge and a darker bottom edge. */
+  --stone: #2b211c;
+  --stone-light: #6b523f;
+  --stone-dark: #130d0a;
+  --slot: #17110e;
+  --text: #f6e9d2;
+  --text-dim: #c9b79c;
+
+  /* Buttons. */
+  --button: #7b5233;
+  --button-hover: #a8683a;
+  --go: #e2752a;
+  --go-hover: #f59342;
+
+  /* Each card overrides this with the colour of its own planet (set in index.astro). */
+  --accent: #ffb25e;
 
   --font-pixel: 'Pixelify Sans Variable', 'Courier New', monospace;
-  --font-text: 'Archivo Variable', system-ui, sans-serif;
 
-  /* One "pixel" of the interface. Borders, notches and shadows are multiples of it. */
+  /* One "pixel" of the interface. Borders, bevels and shadows are multiples of it. */
   --px: 3px;
-  --gutter: clamp(16px, 4vw, 64px);
-  --card: 520px;
+  --gutter: clamp(14px, 4vw, 56px);
+  --card: 540px;
+  --slot-size: 46px;
 }

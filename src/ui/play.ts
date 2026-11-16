@@ -19,6 +19,7 @@ export function startPlay(space: Space, stops: Stop[]): void {
   const toggles = document.querySelectorAll<HTMLButtonElement>('[data-play]');
   const prompt = document.querySelector<HTMLButtonElement>('[data-open]');
   const speed = document.querySelector<HTMLElement>('[data-speed]');
+  const canvas = document.getElementById('space') as HTMLCanvasElement;
   const held = new Set<Key>();
   let playing = false;
   /** The stop that can be opened right now. */
@@ -34,6 +35,8 @@ export function startPlay(space: Space, stops: Stop[]): void {
     held.clear();
     send();
     document.body.classList.toggle('playing', next);
+    if (next) canvas.requestPointerLock?.();
+    else if (document.pointerLockElement) document.exitPointerLock();
     space.setMode(next ? 'play' : 'tour');
     for (const toggle of toggles) toggle.textContent = next ? 'Back to tour' : 'Fly Voyager';
   }
@@ -45,11 +48,26 @@ export function startPlay(space: Space, stops: Stop[]): void {
   }
 
   for (const toggle of toggles) toggle.addEventListener('click', () => setPlaying(!playing));
+
+  // Mouse look. Clicking the view captures the mouse, as games do; if the
+  // browser refuses, holding a mouse button and dragging works instead.
+  let dragging = false;
+  window.addEventListener('pointerdown', (event) => {
+    if (!playing || (event.target as HTMLElement).closest('button, a')) return;
+    dragging = true;
+    if (event.pointerType === 'mouse' && !document.pointerLockElement) canvas.requestPointerLock?.();
+  });
+  window.addEventListener('pointerup', () => (dragging = false));
+  window.addEventListener('pointermove', (event) => {
+    if (!playing) return;
+    if (document.pointerLockElement === canvas || dragging) space.look(event.movementX, event.movementY);
+  });
   prompt?.addEventListener('click', () => target && open(target));
 
   window.addEventListener('keydown', (event) => {
     if (!playing) return;
     if (event.code === 'Escape') return setPlaying(false);
+    if (event.code === 'KeyQ') return setPlaying(false);
     if (event.code === 'KeyE' || event.code === 'Enter') {
       if (target) open(target);
       return;

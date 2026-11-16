@@ -24,6 +24,8 @@ export interface Flight {
   /** Puts the ship just in front of the camera and takes over. */
   start(from: Pose, tour: number): void;
   steer(input: FlightInput): void;
+  /** Turns the ship by a mouse movement, in pixels. */
+  look(dx: number, dy: number): void;
   /** Moves the ship and writes the chase camera into `out`. */
   update(seconds: number, out: Pose): void;
   /** The stop body within reach of the ship, if any. */
@@ -38,6 +40,8 @@ const REVERSE = 8;
 const TURN_RATE = 1.5;
 const CLIMB_RATE = 1.1;
 const MAX_PITCH = 1.25;
+/** Radians turned per pixel of mouse movement. */
+const MOUSE = 0.0024;
 /** The ship cannot leave this distance from the Sun (Voyager's real place is at about 184). */
 const EDGE = 240;
 
@@ -64,6 +68,10 @@ export function createFlight(system: SolarSystem, stops: Stop[]): Flight {
     },
     steer(next) {
       input = next;
+    },
+    look(dx, dy) {
+      yaw -= dx * MOUSE;
+      pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, pitch - dy * MOUSE));
     },
     update(seconds, out) {
       yaw -= input.turn * TURN_RATE * seconds;

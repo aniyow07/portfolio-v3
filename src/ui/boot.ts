@@ -32,7 +32,7 @@ async function boot() {
     const space = await startSpace(canvas, TOUR);
     html.classList.add('space-ready');
     followScroll(space);
-    startHud(space, TOUR);
+    startHud(space);
     startLabels(space);
     startPlay(space, TOUR);
   } catch (error) {
