@@ -201,4 +201,7 @@ body.playing .hotbar { display: none; }
   .card, .title { width: 100%; }
   .title h1 { font-size: clamp(48px, 15vw, 76px); }
   #labels { display: none; }
+  /* No room for the readouts over a full-width card; they come back while flying. */
+  .hud .readout { display: none; }
+  body.playing .hud .readout { display: flex; }
 }
