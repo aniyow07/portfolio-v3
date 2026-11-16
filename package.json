@@ -1,0 +1,24 @@
+{
+  "name": "portfolio-v3",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev --port 4330",
+    "build": "astro check && astro build",
+    "preview": "astro preview --port 4331"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource-variable/archivo": "^5.3.0",
+    "astro": "^7.3.8",
+    "three": "^0.187.0",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@types/three": "^0.187.0",
+    "sharp": "^0.35.5",
+    "vitest": "^5.1.0"
+  }
+}
