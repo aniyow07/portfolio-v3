@@ -5,16 +5,24 @@
 // laws. The order of everything is kept, and the functions can be inverted,
 // which lets the page show true distances for wherever the camera is.
 
-/** Scene units for 1 AU. */
-const DISTANCE_UNIT = 14;
-const DISTANCE_POWER = 0.5;
+/**
+ * Scene units for 1 AU. The low power spreads the inner orbits out (Earth sits at 20)
+ * while the outer system stays about the same size, which leaves room for a big Sun.
+ */
+const DISTANCE_UNIT = 20;
+const DISTANCE_POWER = 0.4;
 
 const EARTH_RADIUS_KM = 6371;
 /** Scene radius of an Earth-sized body. */
-const SIZE_UNIT = 0.5;
-const SIZE_POWER = 0.5;
-/** The Sun would swallow the inner orbits even when compressed, so radii are capped. */
-const MAX_RADIUS = 2.4;
+const SIZE_UNIT = 0.6;
+/**
+ * Below 1 so planet sizes stay roughly in proportion without the small ones vanishing:
+ * Jupiter comes out about 5 Earths across (11 in reality), Mercury about half an Earth.
+ */
+const SIZE_POWER = 0.7;
+/** The Sun would swallow the inner orbits even when compressed, so radii are capped.
+ *  Only the Sun reaches the cap: about twice Jupiter's size, with Mercury's orbit still clear. */
+const MAX_RADIUS = 6;
 
 /** Distance from the Sun in AU to scene units. */
 export const auToScene = (au: number): number => DISTANCE_UNIT * Math.abs(au) ** DISTANCE_POWER;

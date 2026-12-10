@@ -4,7 +4,7 @@ const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 page.on('console', (m) => { if (m.type() === 'error') console.log('[error]', m.text().slice(0, 300)); });
 page.on('pageerror', (e) => console.log('[pageerror]', String(e).slice(0, 300)));
-await page.goto('http://127.0.0.1:4330/', { waitUntil: 'load' });
+await page.goto('http://localhost:4330/portfolio-v3/', { waitUntil: 'load' });
 await page.waitForFunction(() => document.documentElement.classList.contains('space-ready'), null, { timeout: 30000 });
 await page.waitForTimeout(1000);
 await page.click('[data-play]');

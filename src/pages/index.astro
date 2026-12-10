@@ -21,7 +21,7 @@ const base = import.meta.env.BASE_URL;
   <header class="bar">
     <a class="name" href="#top">{site.name}</a>
     <nav aria-label="Main">
-      <a class="btn" href={base + site.links.resume} target="_blank" rel="noopener">Resume</a>
+      <a class="btn" href={base + site.links.resume} target="_blank" rel="noopener" aria-label="Résumé (PDF)">Résumé</a>
       <button class="btn primary" type="button" data-play>Fly Voyager</button>
     </nav>
   </header>
@@ -51,23 +51,25 @@ const base = import.meta.env.BASE_URL;
     }
   </main>
 
-  <!-- Readouts that follow the camera, and the hotbar: one slot per stop. Driven by src/ui/hud.ts. -->
+  <!-- Readouts that follow the camera, driven by src/ui/hud.ts. -->
   <div class="hud">
     <p class="readout" aria-hidden="true">
       <span>From the Sun <b data-hud="distance">0 AU</b></span>
       <span>Light takes <b data-hud="light">0 min</b></span>
     </p>
-    <nav class="hotbar" aria-label="Stops">
-      {
-        TOUR.map((stop) => (
-          <a href={`#${stop.id}`} style={`--c:${bodyAccent(stop.body)}`}>
-            <i />
-            <span>{stop.label}</span>
-          </a>
-        ))
-      }
-    </nav>
   </div>
+
+  <!-- The hotbar: one slot per stop, down the right edge (along the bottom on tall screens). -->
+  <nav class="hotbar" aria-label="Stops">
+    {
+      TOUR.map((stop) => (
+        <a href={`#${stop.id}`} style={`--c:${bodyAccent(stop.body)}`}>
+          <i />
+          <span>{stop.label}</span>
+        </a>
+      ))
+    }
+  </nav>
 
   <div id="labels" aria-hidden="true"></div>
 

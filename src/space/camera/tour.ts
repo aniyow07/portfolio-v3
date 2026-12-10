@@ -8,11 +8,28 @@
 
 import { Vector3 } from 'three';
 import type { Stop } from '../../content/tour';
+import { PLANET_IDS, type PlanetId } from '../astronomy/elements';
+import type { BodyId } from '../astronomy/bodies';
 import type { SolarSystem } from '../bodies/system';
 import { framePose, type Layout, type Pose } from './framing';
 
 const smoother = (x: number) => x * x * x * (x * (x * 6 - 15) + 10);
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+/**
+ * How much a planet's size shows at its own stop. 0 would frame every planet the same,
+ * 1 would keep true proportions (Mercury a dot beside Jupiter). In between, the
+ * small planets look clearly smaller without vanishing.
+ */
+const SIZE_SHOWS = 0.45;
+
+/** The radius a stop is framed for. Planets are framed against Jupiter, the biggest. */
+function framingRadius(system: SolarSystem, body: BodyId): number {
+  const radius = system.radiusOf(body);
+  if (!PLANET_IDS.includes(body as PlanetId)) return radius;
+  const largest = system.radiusOf('jupiter');
+  return largest * (radius / largest) ** (1 - SIZE_SHOWS);
+}
 
 export interface TourPath {
   /** Recomputes every stop's camera. Call when the date or the screen shape changes. */
@@ -29,7 +46,7 @@ export function createTourPath(system: SolarSystem, stops: Stop[]): TourPath {
     refresh(layout) {
       stops.forEach((stop, i) => {
         system.positionOf(stop.body, centre);
-        framePose(centre, system.radiusOf(stop.body), stop.shot, stop.side, layout, poses[i]);
+        framePose(centre, framingRadius(system, stop.body), stop.shot, stop.side, layout, poses[i]);
       });
     },
     poseAt(t, out) {
@@ -51,6 +68,11 @@ export function createTourPath(system: SolarSystem, stops: Stop[]): TourPath {
         .multiplyScalar(k * k)
         .addScaledVector(control, 2 * k * e)
         .addScaledVector(b.position, e * e);
+
+      // Never fly into the Sun: a flight that passes close (Venus to Mercury does)
+      // is pushed out to a safe distance from its centre.
+      const clearance = system.radiusOf('sun') * 2.2;
+      if (out.position.length() < clearance) out.position.setLength(clearance);
 
       // Turn towards the next stop a little before arriving.
       out.target.lerpVectors(a.target, b.target, smoother(clamp01(f * 1.2)));

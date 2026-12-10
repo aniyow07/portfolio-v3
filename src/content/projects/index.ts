@@ -11,9 +11,9 @@ import compressivevision from './compressivevision';
 import halo from './halo';
 import icebreaker from './icebreaker';
 import morphe from './morphe';
-import prime from './prime';
+import sinter from './sinter';
 import winsearch from './winsearch';
 
 export const PROJECTS: Record<string, Project> = Object.fromEntries(
-  [archon, agentreel, winsearch, morphe, halo, compressivevision, icebreaker, prime].map((p) => [p.id, p]),
+  [archon, sinter, agentreel, morphe, winsearch, halo, compressivevision, icebreaker].map((p) => [p.id, p]),
 );

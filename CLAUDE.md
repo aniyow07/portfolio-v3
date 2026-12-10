@@ -14,7 +14,7 @@ Sai Anirudh's portfolio. One page: a blocky 3D solar system behind real HTML. Sc
 ## Rules from Ani
 
 - No Claude attribution in commits. Commit often with clear messages.
-- Push to `origin` (github.com/aniyow07/test) after each commit, once Ani has approved pushing in the thread.
+- Push to `origin` (github.com/aniyow07/portfolio-v3; pushing to main deploys to Pages) after each commit, once Ani has approved pushing in the thread.
 - Copy stays plain. No hype. Facts must match the project READMEs and `public/resume.pdf`. Keep the phone number off the site.
 - No sound, no cursor effects, no bloom pass, no clips on 3D surfaces.
 - Keep files small and single-purpose. Explain intent in a short comment at the top of each file.
@@ -29,7 +29,7 @@ Sai Anirudh's portfolio. One page: a blocky 3D solar system behind real HTML. Sc
 | About text | `src/content/about.ts` |
 | Open-source list | `src/content/contributions.json` |
 | Card markup | `src/components/panels/*.astro` |
-| Colours, fonts, sizes | `src/styles/tokens.css` |
+| Colours, fonts, sizes | `src/styles/tokens.css` (font files in `src/styles/fonts.css`) |
 | Card, button, HUD styling | `src/styles/game.css` |
 | How a planet is built from blocks | `src/space/bodies/planet.ts`, per-planet settings in `looks.ts` |
 | Voyager's shape | `src/space/bodies/voyager.ts` |

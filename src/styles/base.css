@@ -2,7 +2,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html { background: var(--space); color: var(--ink); -webkit-text-size-adjust: 100%; }
-body { margin: 0; font: 500 17px/1.5 var(--font-pixel); overflow-x: hidden; }
+/* Pixel fonts have no real bold; a faked one smears the pixels, so it is turned off. */
+body { margin: 0; font: 400 17px/1.5 var(--font-pixel); overflow-x: hidden; font-synthesis: none; }
 
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
@@ -18,7 +19,7 @@ html.space-ready #space { opacity: 1; }
 main { position: relative; z-index: 1; }
 
 /* Without WebGL the page is a plain page: no canvas, no flight gaps. */
-html.no-space #space, html.no-space .hud, html.no-space #labels, html.no-space [data-play], html.no-space [data-needs-space] { display: none; }
+html.no-space #space, html.no-space .hud, html.no-space .hotbar, html.no-space #labels, html.no-space [data-play], html.no-space [data-needs-space] { display: none; }
 html.no-space .stop { min-height: 0; margin-bottom: 0; padding-top: 40px; padding-bottom: 16px; justify-content: center; }
 html.no-space .stop:first-child { padding-top: 110px; }
 
