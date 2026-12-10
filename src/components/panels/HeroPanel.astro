@@ -10,7 +10,7 @@ const base = import.meta.env.BASE_URL;
   <a class="btn primary" href="#about" data-needs-space>Start the tour</a>
   <button class="btn" type="button" data-play>Fly Voyager</button>
   <div class="row">
-    <a class="btn" href={base + site.links.resume} target="_blank" rel="noopener">Resume</a>
+    <a class="btn" href={base + site.links.resume} target="_blank" rel="noopener" aria-label="Résumé (PDF)">Résumé</a>
     <a class="btn" href={site.links.github} target="_blank" rel="noopener">GitHub</a>
     <a class="btn" href={`mailto:${site.links.email}`}>Email</a>
   </div>

@@ -1,0 +1,28 @@
+---
+// One repository in the open-source card: its name, stars and my pull requests to it.
+export interface PullRequest { title: string; url: string; state: string; date: string }
+export interface Repo { repo: string; url: string; stars: number; merged: number; open: number; prs: PullRequest[] }
+
+interface Props {
+  repo: Repo;
+}
+const { repo } = Astro.props;
+const stars = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k stars` : `${n} stars`);
+---
+
+<div>
+  <h3>
+    <a href={repo.url} target="_blank" rel="noopener">{repo.repo.split('/')[1]}</a>
+    <span>{stars(repo.stars)}</span>
+  </h3>
+  <ul>
+    {
+      repo.prs.map((pr) => (
+        <li class={pr.state}>
+          <a href={pr.url} target="_blank" rel="noopener">{pr.title}</a>
+          <span class="sr">({pr.state})</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>

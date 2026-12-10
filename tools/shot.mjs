@@ -21,7 +21,7 @@ for (const shot of shots) {
     page = await context.newPage();
     page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(`[${m.type()}]`, m.text().slice(0, 300)); });
     page.on('pageerror', (e) => console.log('[pageerror]', String(e).slice(0, 400)));
-    await page.goto(`http://127.0.0.1:4330${shot.url ?? '/'}`, { waitUntil: 'load' });
+    await page.goto(`http://localhost:4330${shot.url ?? '/'}`, { waitUntil: 'load' });
     await page.waitForFunction(() => document.documentElement.classList.contains('space-ready') || document.documentElement.classList.contains('no-space'), null, { timeout: 30000 }).catch(() => console.log('space not ready'));
     await page.waitForTimeout(1500);
     pages.set(key, page);

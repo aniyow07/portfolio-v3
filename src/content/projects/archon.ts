@@ -6,22 +6,21 @@ const project: Project = {
   kind: 'LLM distillation and evaluation',
   meta: 'Python, 2026',
   summary:
-    'A design-review sparring partner distilled into Qwen3-8B with QLoRA, small enough to run on an 8 GB laptop GPU. I judged it blind against the base model and on standard benchmarks. The honest result: it learned the style but lost accuracy.',
+    'I distilled a 32B teacher’s design-review reasoning into Qwen3-8B with QLoRA, quantized it to run on an 8 GB laptop GPU, and built a blind-judge and benchmark eval to test it. The finding: the reviewer’s style and speed carried over cheaply, while math and instruction-following accuracy did not.',
   facts: [
-    { value: '186', label: 'chats judged blind against the base model' },
-    { value: '73.0%', label: 'on MMLU, the same as the base model' },
-    { value: '3x', label: 'shorter answers: 281 tokens against 896' },
-    { value: '42 tok/s', label: 'on an 8 GB laptop GPU' },
+    { value: '42 tok/s', label: 'on an 8 GB laptop GPU, quantized to Q4_K_M' },
+    { value: '3x', label: 'less thinking per answer, so replies come about 2x faster' },
+    { value: '73.0%', label: 'MMLU, unchanged from the base model' },
   ],
   how: [
-    'A larger Qwen 32B teacher wrote step-by-step reasoning for each answer in 3,958 training chats, filtered down to 3,366 clean ones.',
-    'The Qwen3-8B student was fine-tuned with QLoRA on one 24 GB NVIDIA L4. Eval loss went from 1.64 to 1.51.',
+    'A larger 32B model wrote step-by-step reasoning for each answer in the training chats, and the smaller student learned from it.',
+    'The Qwen3-8B student was fine-tuned with QLoRA on a 24 GB NVIDIA L4. The quantized Q4_K_M build runs on an 8 GB laptop GPU.',
     'A judge compared it with the base model in blind pairwise chats, without knowing which answer came from which model.',
-    'Both models ran MMLU, ARC-Challenge, GSM8K and IFEval with lm-evaluation-harness and vLLM, on identical settings.',
+    'Both models ran MMLU, ARC-Challenge, GSM8K and IFEval with lm-evaluation-harness on vLLM. Eval loss improved from 1.64 to 1.51.',
   ],
   result:
-    'Archon won 38 of 186 blind comparisons, the base model won 125 and 23 were ties. Knowledge held (MMLU and ARC unchanged), but GSM8K fell from 88.7 to 81.7 and IFEval from 85.2 to 76.9. I traced that to training replies that were all nearly the same length.',
-  stack: ['PyTorch', 'Hugging Face PEFT', 'QLoRA', 'Unsloth', 'vLLM', 'lm-eval-harness', 'GCP'],
+    'Over 186 blind chats the base model won 125, Archon 38, with 23 ties. MMLU and ARC held steady while GSM8K and IFEval dropped, so the eval separates what distillation transferred (style, length, speed) from what it cost (reasoning accuracy). The likely cause: nearly every training reply was 170 to 200 words, which made the model rigid.',
+  stack: ['Python', 'Knowledge distillation', 'QLoRA', 'Qwen3-8B', 'LLM evaluation'],
   repo: 'https://github.com/aniyow07/Archonn',
   media: { kind: 'archon-chart' },
 };

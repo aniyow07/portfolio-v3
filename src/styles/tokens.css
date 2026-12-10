@@ -24,11 +24,12 @@
   /* Each card overrides this with the colour of its own planet (set in index.astro). */
   --accent: #ffb25e;
 
-  --font-pixel: 'Pixelify Sans Variable', 'Courier New', monospace;
+  /* Retro pixel fonts, as in Sinter (see fonts.css). Display is for titles only. */
+  --font-pixel: 'VT323 Pixel', 'Courier New', monospace;
+  --font-display: 'Silkscreen', 'Courier New', monospace;
 
   /* One "pixel" of the interface. Borders, bevels and shadows are multiples of it. */
   --px: 3px;
   --gutter: clamp(14px, 4vw, 56px);
   --card: 540px;
-  --slot-size: 46px;
 }

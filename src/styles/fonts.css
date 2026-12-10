@@ -1,0 +1,23 @@
+/* The retro pixel pair from Sinter's "Retro pixel" theme: Silkscreen for titles,
+   VT323 for everything else. Both are SIL Open Font License, served from ./fonts.
+   VT323 draws small for its size, so it is scaled up here once instead of
+   bumping every font-size in the stylesheets. */
+@font-face {
+  font-family: 'VT323 Pixel';
+  src: url('./fonts/vt323-latin-400-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 122%;
+}
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('./fonts/silkscreen-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('./fonts/silkscreen-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}

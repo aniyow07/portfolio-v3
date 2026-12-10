@@ -25,6 +25,10 @@ export interface Project {
   result: string;
   stack: string[];
   repo: string;
+  /** The project's own website, shown as the main button before the repo link. */
+  site?: string;
+  /** Text for the repo button. Left out, it reads "View on GitHub". */
+  linkLabel?: string;
   media: Media;
   /** Small print under the media, such as a credit. */
   note?: string;

@@ -37,5 +37,6 @@ const { project } = Astro.props;
   {project.stack.map((item) => <li>{item}</li>)}
 </ul>
 <p class="links">
-  <a class="btn primary" href={project.repo} target="_blank" rel="noopener">View on GitHub</a>
+  {project.site && <a class="btn primary" href={project.site} target="_blank" rel="noopener">Website</a>}
+  <a class={project.site ? 'btn' : 'btn primary'} href={project.repo} target="_blank" rel="noopener">{project.linkLabel ?? 'View on GitHub'}</a>
 </p>

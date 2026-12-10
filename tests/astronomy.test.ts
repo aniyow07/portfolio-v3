@@ -78,6 +78,12 @@ describe('scale', () => {
   it('keeps giant planets larger than rocky ones', () => {
     expect(radiusToScene(69911)).toBeGreaterThan(radiusToScene(6371) * 2);
   });
+  it('keeps planet sizes roughly proportional, with the Sun still the largest', () => {
+    const earth = radiusToScene(6371);
+    expect(radiusToScene(69911) / earth).toBeGreaterThan(5);
+    expect(radiusToScene(2439.7) / earth).toBeLessThan(0.6);
+    expect(radiusToScene(695700)).toBeGreaterThan(radiusToScene(69911) * 1.8);
+  });
 });
 
 describe('frames', () => {

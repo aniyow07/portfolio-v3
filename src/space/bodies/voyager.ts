@@ -10,8 +10,11 @@
 import { Group, Quaternion, Vector3 } from 'three';
 import { Blocks, hex } from '../voxels';
 
-/** Longest dimension of the probe in scene units. */
-export const VOYAGER_SIZE = 5;
+/**
+ * Longest dimension of the probe in scene units. Kept well under Jupiter (about 6 across)
+ * so the planets don't look small beside it. Its own stops frame it by size, so they don't change.
+ */
+export const VOYAGER_SIZE = 1.6;
 const DISH_AXIS = new Vector3(0, 1, 0);
 /** Turn around the dish axis, in radians. Chosen so the long boom sweeps up and away in the opening shot. */
 const ROLL = -0.9;

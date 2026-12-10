@@ -20,11 +20,11 @@
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 12px var(--gutter);
 }
-.bar .name { font: 700 22px/1 var(--font-pixel); text-decoration: none; text-shadow: 3px 3px 0 var(--shadow); }
+.bar .name { font: 700 18px/1 var(--font-display); text-decoration: none; text-shadow: 3px 3px 0 var(--shadow); }
 .bar nav { display: flex; align-items: center; gap: 8px; }
 .bar .btn { font-size: 15px; padding: 0.6em 0.9em; }
 @media (max-width: 480px) {
-  .bar .name { font-size: 18px; }
+  .bar .name { font-size: 14px; }
   .bar .btn { font-size: 13px; padding: 0.55em 0.6em; }
 }
 
@@ -37,6 +37,8 @@
   margin-bottom: 90vh;
 }
 .stop:last-child { margin-bottom: 0; }
+/* Room on the right for the hotbar column. */
+.stop { padding-right: calc(var(--gutter) + 58px); }
 .stop[data-side="right"] { justify-content: flex-start; }
 .stop[data-side="left"] { justify-content: flex-end; }
 
@@ -52,11 +54,11 @@
     6px 6px 0 rgb(0 0 0 / 0.45);
   padding: clamp(16px, 2.2vw, 24px);
 }
-.card > * + * { margin-top: 14px; }
+.card > * + * { margin-top: 12px; }
 .card .where { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; line-height: 1.2; color: var(--text-dim); }
 .card .where .place { display: inline-flex; align-items: center; gap: 7px; color: var(--text); font-weight: 700; }
 .card .where .place::before { content: ""; width: 12px; height: 12px; background: var(--accent); border: 2px solid #000; }
-.card h2 { font: 700 clamp(32px, 4.4vw, 46px)/1 var(--font-pixel); }
+.card h2 { font: 700 clamp(24px, 3.2vw, 34px)/1.05 var(--font-display); overflow-wrap: anywhere; }
 .card h3 { font: 700 17px/1.2 var(--font-pixel); }
 .card .kind { font-size: 15px; line-height: 1.3; color: var(--text-dim); margin-top: 4px; }
 .card .lead { font-size: 18px; line-height: 1.45; }
@@ -65,12 +67,15 @@
 .card a:not(.btn) { color: #ffb25e; }
 
 /* Stats sit in sunken slots, like items in an inventory. */
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+/* Three stats sit in one row. An odd one out at the end spans the row instead of leaving a gap. */
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.facts > div:last-child:nth-child(3n + 1) { grid-column: 1 / -1; }
+.facts > div:last-child:nth-child(3n + 2) { grid-column: span 2; }
 .facts > div {
   background: var(--slot); color: #fff; padding: 9px 10px 10px;
   box-shadow: inset var(--px) var(--px) 0 #0a0705, inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #5a4636;
 }
-.facts dt { font: 700 26px/1.05 var(--font-pixel); color: var(--accent); }
+.facts dt { font: 700 24px/1.05 var(--font-pixel); color: var(--accent); }
 .facts dd { font-size: 14px; line-height: 1.3; margin-top: 3px; color: var(--text-dim); }
 
 .stack { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -95,13 +100,14 @@ details.how p { margin-top: 10px; font-size: 15px; line-height: 1.4; }
 .title { width: min(560px, 100%); }
 .title > * + * { margin-top: 18px; }
 .title h1 {
-  font: 700 clamp(52px, 8.4vw, 104px)/0.92 var(--font-pixel); letter-spacing: -0.01em;
+  font: 700 clamp(40px, 6vw, 76px)/1 var(--font-display);
   text-shadow: 0 var(--px) 0 #f59342, 0 calc(var(--px) * 2) 0 #b4521a, 0 calc(var(--px) * 3) 0 var(--shadow), 6px calc(var(--px) * 3 + 6px) 0 rgb(0 0 0 / 0.5);
 }
 .title .lead { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.45; text-shadow: 2px 2px 0 #000; max-width: 30em; }
 .title .menu { display: grid; gap: 8px; width: min(340px, 100%); }
 .title .menu .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-.title .hint { font-size: 14px; line-height: 1.45; color: #d8c8ae; text-shadow: 2px 2px 0 #000; max-width: 34em; }
+/* The hint sits on a dark plate so the star field behind it doesn't swallow the small text. */
+.title .hint { font-size: 14px; line-height: 1.45; color: #d8c8ae; text-shadow: 2px 2px 0 #000; max-width: 34em; background: rgb(14 10 8 / 0.85); border: 2px solid #000; padding: 8px 10px; }
 .title .blink { animation: blink 1.1s steps(1) infinite; color: var(--accent); }
 @keyframes blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .title .blink { animation: none; } }
@@ -145,25 +151,33 @@ details.how p { margin-top: 10px; font-size: 15px; line-height: 1.4; }
 .tally .open { color: #7fdc8f; }
 
 /* ---- HUD: readouts and the hotbar ---- */
+/* Under the cards (main is z-index 1): when a tall card scrolls past, it covers the readouts. */
 .hud {
-  position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 4;
+  position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 0;
   display: grid; justify-items: center; gap: 6px; max-width: 100vw;
 }
-.hud .readout { display: flex; gap: 18px; font-size: 14px; line-height: 1.2; white-space: nowrap; text-shadow: 2px 2px 0 #000; pointer-events: none; }
+/* A small plate behind the readouts, so they stay legible when a card scrolls under them. */
+.hud .readout { display: flex; gap: 18px; font-size: 14px; line-height: 1.2; white-space: nowrap; text-shadow: 2px 2px 0 #000; pointer-events: none; background: rgb(14 10 8 / 0.85); border: 2px solid #000; padding: 5px 10px; }
 .hud .readout b { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
 
-/* One slot per stop. The selected slot gets the thick white frame. */
-.hotbar { display: flex; padding: var(--px); background: #0e0a08; border: var(--px) solid #000; box-shadow: 0 0 0 2px #6b523f; max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; }
-.hotbar::-webkit-scrollbar { display: none; }
+/* One slot per stop, in a column on the right edge. The selected slot gets the thick frame.
+   Slots shrink on short windows so the column always fits between the top bar and the bottom. */
+.hotbar {
+  --slot-size: clamp(24px, calc((100vh - 150px) / 12), 34px);
+  position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 4;
+  display: flex; flex-direction: column; padding: var(--px);
+  background: #0e0a08; border: var(--px) solid #000; box-shadow: 0 0 0 2px #6b523f;
+}
 .hotbar a {
   flex: none; position: relative; width: var(--slot-size); height: var(--slot-size);
   display: grid; place-items: center; background: var(--slot); text-decoration: none;
   box-shadow: inset var(--px) var(--px) 0 #0a0705, inset calc(var(--px) * -1) calc(var(--px) * -1) 0 #5a4636;
 }
 .hotbar a i { width: 56%; height: 56%; background: var(--c); border: 2px solid #000; box-shadow: inset -4px -4px 0 rgb(0 0 0 / 0.28), inset 3px 3px 0 rgb(255 255 255 / 0.35); }
-.hotbar a[aria-current="true"] { outline: 4px solid var(--accent); outline-offset: -2px; z-index: 1; }
+.hotbar a[aria-current="true"] { outline: 3px solid var(--accent); outline-offset: -2px; z-index: 1; }
+/* The stop's name pops out to the left of its slot. */
 .hotbar a span {
-  position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+  position: absolute; right: calc(100% + 12px); top: 50%; transform: translateY(-50%);
   white-space: nowrap; font-size: 14px; line-height: 1; color: var(--ink); background: #17110e; border: 2px solid #e2752a; padding: 6px 8px;
   opacity: 0; pointer-events: none;
 }
@@ -196,12 +210,35 @@ body.playing .hotbar { display: none; }
 
 /* ---- Tall screens: the body sits above, the card below ---- */
 @media (max-aspect-ratio: 19/20) {
-  :root { --slot-size: 36px; }
   .stop { align-items: flex-end; justify-content: center !important; padding: 48vh 10px 104px; }
   .card, .title { width: 100%; }
-  .title h1 { font-size: clamp(48px, 15vw, 76px); }
+  .title h1 { font-size: clamp(34px, 10vw, 56px); }
   #labels { display: none; }
+  /* The hotbar stays on the right; the full-width card leaves room for it. */
+  .stop { padding-right: 64px; }
   /* No room for the readouts over a full-width card; they come back while flying. */
   .hud .readout { display: none; }
   body.playing .hud .readout { display: flex; }
 }
+
+/* ---- Phones: no room for a column beside the card, so the hotbar runs along the bottom ---- */
+@media (max-width: 600px) {
+  .stop { padding-right: 10px; }
+  /* Cards scroll under the top bar here, so it gets a solid backing. */
+  .bar { background: rgb(14 10 8 / 0.92); border-bottom: 2px solid #000; padding-block: 8px; }
+  .hotbar { --slot-size: 36px; flex-direction: row; top: auto; right: auto; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; }
+  .hotbar::-webkit-scrollbar { display: none; }
+  .hotbar a span { display: none; }
+}
+
+/* Very narrow cards: one stat per row, value beside its label. */
+@media (max-width: 480px) {
+  .facts { grid-template-columns: 1fr; }
+  .facts > div:last-child { grid-column: auto !important; }
+  .facts > div { display: flex; align-items: baseline; gap: 10px; }
+  .facts dt { white-space: nowrap; }
+  .facts dd { margin-top: 0; }
+}
+
+/* The open-source card's fold: the same box as "How it works", with the list inside. */
+details.more .repos { margin-top: 12px; }

@@ -1,7 +1,7 @@
 // The About stop: who Sai is, in facts. Taken from the published resume.
 
 export const about = {
-  bio: 'I take ML ideas all the way to something that runs: fine-tunes with real evals, agent pipelines, and tools people use every day.',
+  bio: 'I like building ML projects end to end: fine-tuning and evaluating models, putting together agent pipelines, and making small tools I use myself.',
   education: {
     school: 'KJ Somaiya School of Engineering, Mumbai',
     degree: 'B.Tech in Artificial Intelligence and Data Science',
@@ -19,7 +19,7 @@ export const about = {
     ],
   },
   achievements: [
-    'Amazon ML Challenge 2026: rank 1,404 of 89,000 teams (top 2%)',
+    'Amazon ML Challenge 2026, top 2% of 89K teams',
     'Codeforces Specialist',
   ],
   skills: [

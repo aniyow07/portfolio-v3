@@ -8,6 +8,7 @@ import { Vector3 } from 'three';
 import type { Stop } from '../../content/tour';
 import type { BodyId } from '../astronomy/bodies';
 import type { SolarSystem } from '../bodies/system';
+import { VOYAGER_SIZE } from '../bodies/voyager';
 import type { Pose } from './framing';
 
 export interface FlightInput {
@@ -102,11 +103,12 @@ export function createFlight(system: SolarSystem, stops: Stop[]): Flight {
       system.voyager.pointDishAt(system.sun.group.position);
 
       // Chase camera: behind and a little above the ship, eased so turns feel smooth.
-      offset.copy(ship).addScaledVector(forward, -11);
-      offset.y += 3;
+      // Offsets are in ship lengths, so the ship fills the same share of the view at any size.
+      offset.copy(ship).addScaledVector(forward, -2.2 * VOYAGER_SIZE);
+      offset.y += 0.6 * VOYAGER_SIZE;
       const ease = 1 - Math.exp(-seconds * 6);
       out.position.lerp(offset, ease);
-      offset.copy(ship).addScaledVector(forward, 5);
+      offset.copy(ship).addScaledVector(forward, VOYAGER_SIZE);
       out.target.lerp(offset, ease);
     },
   };
