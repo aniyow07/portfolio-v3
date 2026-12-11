@@ -198,14 +198,44 @@ body.playing .hotbar { display: none; }
 .play .prompt { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 4; }
 .play .prompt[hidden] { display: none; }
 .play .speed { position: fixed; right: var(--gutter); bottom: 14px; z-index: 4; font-weight: 700; font-size: 18px; line-height: 1.2; text-align: right; text-shadow: 2px 2px 0 #000; }
-.play .pad { position: fixed; bottom: 64px; z-index: 4; display: none; gap: 6px; touch-action: none; user-select: none; }
-.play .pad.left { left: 12px; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(2, 54px); }
-.play .pad.right { right: 12px; grid-template-columns: 84px; }
-.play .pad .btn { min-height: 54px; padding: 0; }
-.play .pad .btn.down { background: var(--button-hover); }
+/* Touch: nothing in the flight view scrolls, zooms, selects or pops a menu under a thumb. */
+body.playing, body.playing #space, .play { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.play .pad { position: fixed; right: 14px; bottom: 56px; z-index: 4; display: none; gap: 8px; grid-template-columns: 104px; }
+.play .pad .btn { padding: 0; min-height: 56px; }
+.play .pad .btn.primary { min-height: 84px; font-size: 20px; }
+.play .pad .btn.down { background: var(--button-hover); box-shadow: inset var(--px) var(--px) 0 rgb(0 0 0 / 0.35); transform: translateY(2px); }
+.play .pad .btn.primary.down { background: var(--go-hover); }
+
+/* The thumb stick rests bottom left, and jumps to wherever the left thumb lands. */
+.play .stick {
+  position: fixed; left: 86px; top: calc(100% - 150px); z-index: 4; display: none; pointer-events: none;
+  width: 116px; height: 116px; margin: -58px 0 0 -58px;
+  background: rgb(14 10 8 / 0.6); border: var(--px) solid #000;
+  box-shadow: inset var(--px) var(--px) 0 rgb(255 255 255 / 0.12), inset calc(var(--px) * -1) calc(var(--px) * -1) 0 rgb(0 0 0 / 0.45);
+  opacity: 0.55; transition: opacity 0.2s;
+}
+/* A cross scored into the base, so it reads as a stick and not a box. */
+.play .stick::before, .play .stick::after { content: ""; position: absolute; left: 50%; top: 50%; background: rgb(255 255 255 / 0.12); }
+.play .stick::before { width: 70%; height: 4px; margin: -2px 0 0 -35%; }
+.play .stick::after { width: 4px; height: 70%; margin: -35% 0 0 -2px; }
+.play .stick i {
+  position: absolute; left: 50%; top: 50%; z-index: 1; width: 50px; height: 50px; margin: -25px 0 0 -25px;
+  background: var(--button); border: var(--px) solid #000;
+  box-shadow: inset var(--px) var(--px) 0 rgb(255 255 255 / 0.35), inset calc(var(--px) * -1) calc(var(--px) * -1) 0 rgb(0 0 0 / 0.35), 3px 3px 0 rgb(0 0 0 / 0.45);
+  transition: transform 0.12s ease-out;
+}
+.play .stick.active { opacity: 1; }
+.play .stick.active i { background: var(--go); transition: none; }
+
+.play .keys.touch { display: none; transition: opacity 0.4s; }
 @media (pointer: coarse) {
   .play .pad { display: grid; }
+  .play .stick { display: block; }
+  /* Above the thumbs, so the open button never sits under the stick or Go. */
+  .play .prompt { bottom: 230px; max-width: calc(100vw - 24px); white-space: normal; text-align: center; line-height: 1.2; }
   .play .keys { display: none; }
+  .play .keys.touch { display: block; font-size: 14px; }
+  body.piloted .play .keys.touch { opacity: 0; }
 }
 
 /* ---- Tall screens: the body sits above, the card below ---- */

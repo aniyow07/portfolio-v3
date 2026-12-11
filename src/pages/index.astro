@@ -80,12 +80,8 @@ const base = import.meta.env.BASE_URL;
     </p>
     <button class="btn primary prompt" type="button" data-open hidden></button>
     <p class="speed"><span data-speed>0</span> u/s</p>
-    <div class="pad left">
-      <span></span><button class="btn" type="button" data-key="up" aria-label="Nose up">^</button><span></span>
-      <button class="btn" type="button" data-key="left" aria-label="Turn left">&lt;</button>
-      <button class="btn" type="button" data-key="down" aria-label="Nose down">v</button>
-      <button class="btn" type="button" data-key="right" aria-label="Turn right">&gt;</button>
-    </div>
+    <p class="keys touch">Left thumb steers. Hold <b>Go</b> to fly. Drag the right side to look.</p>
+    <div class="stick" data-stick aria-hidden="true"><i></i></div>
     <div class="pad right">
       <button class="btn" type="button" data-key="boost">Boost</button>
       <button class="btn primary" type="button" data-key="go">Go</button>
