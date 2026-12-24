@@ -5,7 +5,10 @@
 import contributions from '../../content/contributions.json';
 import RepoBlock, { type Repo } from './RepoBlock.astro';
 
-const repos = contributions as Repo[];
+// Repos under this many stars aren't shown (Ani's choice, 2026-12-24).
+// The saved list keeps them, so their star counts stay known.
+const MIN_STARS = 1000;
+const repos = (contributions as Repo[]).filter((r) => r.stars >= MIN_STARS);
 const merged = repos.reduce((n, r) => n + r.merged, 0);
 const open = repos.reduce((n, r) => n + r.open, 0);
 /** Repos shown before the fold. */
@@ -16,7 +19,7 @@ const hiddenPrs = hidden.reduce((n, r) => n + r.prs.length, 0);
 ---
 
 <h2>Open source</h2>
-<p class="lead">Pull requests I have made to other people's projects.</p>
+<p class="lead">Pull requests I’ve made to other people’s projects.</p>
 <p class="tally">
   <span class="merged">{merged} merged</span>
   <span class="open">{open} open</span>

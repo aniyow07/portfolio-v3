@@ -3,10 +3,10 @@ import type { Project } from '../types';
 const project: Project = {
   id: 'compressivevision',
   title: 'CompressiveVision',
-  kind: 'Deep learning research',
-  meta: 'Python, 2026',
+  kind: 'Research',
+  meta: 'Python',
   summary:
-    'Rebuilds images from compressed measurements with WGAN-GP, CBAM attention and DnCNN refinement, and encrypts the measurements over a simulated channel.',
+    'Rebuilding a picture from half the data. The image is sampled at a 50% rate, a GAN fills in the rest, and a denoiser cleans it up. The samples are encrypted on the way, over a simulated channel.',
   facts: [
     { value: '24.17 dB', label: 'PSNR, up from 23.38 for the baseline' },
     { value: '0.765', label: 'SSIM, up from 0.739' },
@@ -18,7 +18,7 @@ const project: Project = {
     'The measurements are encrypted over a simulated transmission channel.',
   ],
   result: 'The pictures show an original image beside its reconstruction.',
-  stack: ['Python', 'Deep learning', 'Compressive sensing'],
+  stack: ['GANs', 'Compressive sensing'],
   repo: 'https://github.com/Aniyow/CompressiveVision',
   media: {
     kind: 'pair',

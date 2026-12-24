@@ -5,7 +5,7 @@ const base = import.meta.env.BASE_URL;
 ---
 
 <h2>Get in touch</h2>
-<p class="lead">{site.lookingFor} Email is the fastest way to reach me.</p>
+<p class="lead">I’m looking for an AI/ML or GenAI internship. Email is the fastest way to reach me.</p>
 <p><a class="btn primary" href={`mailto:${site.links.email}`}>{site.links.email}</a></p>
 <p class="links">
   <a class="btn" href={base + site.links.resume} target="_blank" rel="noopener" aria-label="Résumé (PDF)">Résumé</a>
@@ -15,5 +15,5 @@ const base = import.meta.env.BASE_URL;
 </p>
 <p class="small">
   Star positions: Yale Bright Star Catalogue. Planet colours: maps by Solar System Scope (CC BY 4.0).
-  Orbits: JPL approximate planetary positions. © 2026 {site.name}
+  Orbits: JPL approximate planetary positions. © 2026 {site.name} · <a href={site.links.source} target="_blank" rel="noopener">Source on GitHub</a>
 </p>

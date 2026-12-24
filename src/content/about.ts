@@ -1,32 +1,14 @@
-// The About stop: who Sai is, in facts. Taken from the published resume.
+// The About stop: who Sai is, in facts. Kept the same as the About section on the main site.
 
 export const about = {
-  bio: 'I like building ML projects end to end: fine-tuning and evaluating models, putting together agent pipelines, and making small tools I use myself.',
-  education: {
-    school: 'KJ Somaiya School of Engineering, Mumbai',
-    degree: 'B.Tech in Artificial Intelligence and Data Science',
-    years: '2023 to 2027',
-    grade: 'CGPA 9.27 / 10',
-  },
-  experience: {
-    role: 'Data Science Intern',
-    place: 'Paradise Group Builders & Developers, Mumbai',
-    dates: 'May to July 2026',
-    points: [
-      'Cleaned and analysed more than 25,000 construction project records with SQL and Pandas.',
-      'Built 25 features and compared four models for delay risk, reaching an F1 score of 0.88.',
-      'Cut the error of completion-time forecasts by 38%, from 9.4 to 5.8 days.',
-    ],
-  },
-  achievements: [
-    'Amazon ML Challenge 2026, top 2% of 89K teams',
-    'Codeforces Specialist',
-  ],
-  skills: [
-    { group: 'LLMs and agents', items: 'Multi-agent pipelines, fine-tuning and distillation, LLM evaluation, Gemini API' },
-    { group: 'Training and serving', items: 'PyTorch, Hugging Face PEFT and TRL, QLoRA, Unsloth, vLLM, llama.cpp, Ollama' },
-    { group: 'ML and data', items: 'scikit-learn, XGBoost, Pandas, NumPy, SQLite' },
-    { group: 'Languages', items: 'Python, SQL, Rust, C++, TypeScript, Java' },
-    { group: 'Cloud', items: 'Google Cloud (Vertex AI, Compute Engine, Cloud Storage)' },
+  bio: 'Most of what I’ve learned came from measuring my own models and finding where they break. Next, I want to do that on a team that ships models people use.',
+  rows: [
+    { label: 'Studying', text: 'B.Tech in AI & Data Science, KJ Somaiya School of Engineering, class of 2027 · CGPA 9.27/10' },
+    {
+      label: 'Experience',
+      text: 'Data Science intern, Paradise Group, May to July 2026: a delay-risk classifier at 0.88 F1 and a completion-time forecast with 38% lower error than the baseline',
+    },
+    { label: 'Achievements', text: 'Amazon ML Challenge 2026, top 2% of 89K teams · Codeforces Specialist' },
+    { label: 'Works in', text: 'Python, Rust, C++ and TypeScript' },
   ],
 };

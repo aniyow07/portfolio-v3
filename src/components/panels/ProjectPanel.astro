@@ -11,21 +11,23 @@ const { project } = Astro.props;
 
 <div>
   <h2>{project.title}</h2>
-  <p class="kind">{project.kind}, {project.meta}</p>
+  <p class="kind">{project.kind} · {project.meta}</p>
 </div>
 <p class="lead">{project.summary}</p>
 <Media media={project.media} />
 {project.note && <p class="small">{project.note}</p>}
-<dl class="facts">
-  {
-    project.facts.map((fact) => (
-      <div>
-        <dt>{fact.value}</dt>
-        <dd>{fact.label}</dd>
-      </div>
-    ))
-  }
-</dl>
+{
+  project.facts.length > 0 && (
+    <dl class="facts">
+      {project.facts.map((fact) => (
+        <div>
+          <dt>{fact.value}</dt>
+          <dd>{fact.label}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
 <details class="how">
   <summary>How it works</summary>
   <ul>
@@ -33,7 +35,7 @@ const { project } = Astro.props;
   </ul>
   <p>{project.result}</p>
 </details>
-<ul class="stack" aria-label="Built with">
+<ul class="stack" aria-label="Tags">
   {project.stack.map((item) => <li>{item}</li>)}
 </ul>
 <p class="links">

@@ -42,10 +42,12 @@ export const TOUR: Stop[] = [
   { id: 'archon', label: 'Archon', body: 'saturn', panel: 'project', side: 'right', shot: { distance: 6.6, around: 50, above: 18 } },
   { id: 'sinter', label: 'Sinter', body: 'jupiter', panel: 'project', side: 'left', shot: { distance: 4.4, around: -52, above: 10 } },
   { id: 'agentreel', label: 'AgentReel', body: 'mars', panel: 'project', side: 'right', shot: { distance: 4.4, around: 48, above: 12 } },
-  { id: 'morphe', label: 'Morphe', body: 'earth', panel: 'project', side: 'left', shot: { distance: 4.4, around: -46, above: 14 } },
-  { id: 'winsearch', label: 'Winsearch', body: 'venus', panel: 'project', side: 'right', shot: { distance: 4.4, around: 50, above: 10 } },
-  { id: 'halo', label: 'Halo', body: 'mercury', panel: 'project', side: 'left', shot: { distance: 4.4, around: -50, above: 12 } },
-  { id: 'compressivevision', label: 'CompressiveVision', body: 'uranus', panel: 'project', side: 'right', shot: { distance: 4.4, around: 52, above: 12 } },
-  { id: 'icebreaker', label: 'IceBreaker', body: 'neptune', panel: 'project', side: 'left', shot: { distance: 4.4, around: -50, above: 10 } },
+  // The Moon isn't enlarged for framing the way planets are (see tour.ts in src/space/camera), so the camera stands further back.
+  { id: 'localwm', label: 'LocalWM', body: 'moon', panel: 'project', side: 'left', shot: { distance: 14, around: -48, above: 12 } },
+  { id: 'morphe', label: 'Morphe', body: 'earth', panel: 'project', side: 'right', shot: { distance: 4.4, around: 46, above: 14 } },
+  { id: 'winsearch', label: 'Winsearch', body: 'venus', panel: 'project', side: 'left', shot: { distance: 4.4, around: -50, above: 10 } },
+  { id: 'halo', label: 'Halo', body: 'mercury', panel: 'project', side: 'right', shot: { distance: 4.4, around: 50, above: 12 } },
+  { id: 'compressivevision', label: 'CompressiveVision', body: 'uranus', panel: 'project', side: 'left', shot: { distance: 4.4, around: -52, above: 12 } },
+  { id: 'icebreaker', label: 'IceBreaker', body: 'neptune', panel: 'project', side: 'right', shot: { distance: 4.4, around: 50, above: 10 } },
   { id: 'contact', label: 'Contact', body: 'voyager1', panel: 'contact', side: 'left', shot: { distance: 3.6, around: -150, above: 10 } },
 ];

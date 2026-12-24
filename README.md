@@ -1,6 +1,6 @@
 # Sai Anirudh: portfolio
 
-A one-page portfolio set in a blocky solar system. Scroll to fly from Voyager 1 past the planets, with one project at each planet, or press **Fly Voyager** and steer the probe yourself.
+A one-page portfolio set in a blocky solar system. Scroll to fly from Voyager 1 past the planets, with one project at each planet and one at the Moon, or press **Fly Voyager** and steer the probe yourself.
 
 The planets sit where they really are on the day you visit. Distances and sizes are compressed so everything fits on screen.
 

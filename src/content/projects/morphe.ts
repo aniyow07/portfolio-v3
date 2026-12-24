@@ -3,8 +3,8 @@ import type { Project } from '../types';
 const project: Project = {
   id: 'morphe',
   title: 'Morphe',
-  kind: 'Live git diff viewer',
-  meta: 'Rust and TypeScript, 2026',
+  kind: 'Developer tool',
+  meta: 'Rust + TypeScript',
   summary:
     'A desktop app that shows every change in a git repository the moment a file is saved. Keep it open beside your editor or a coding agent and watch each edit land as a diff.',
   facts: [
@@ -21,9 +21,9 @@ const project: Project = {
   ],
   result:
     'Files can be ticked as viewed, and the tick resets when the file changes again, so it works as a live review queue. Runs on Windows, macOS and Linux.',
-  stack: ['Rust', 'Tauri', 'libgit2', 'TypeScript'],
-  site: 'https://aniyow07.github.io/Morphe/',
+  stack: ['Tauri', 'libgit2'],
   repo: 'https://github.com/aniyow07/Morphe',
+  site: 'https://aniyow07.github.io/Morphe/',
   media: { kind: 'clip', src: 'media/morphe.mp4', poster: 'media/morphe-poster.jpg', alt: 'Morphe opening a repository and stepping through diffs in its history', width: 1280, height: 800 },
 };
 

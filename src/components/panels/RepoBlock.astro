@@ -1,5 +1,6 @@
 ---
-// One repository in the open-source card: its name, stars and my pull requests to it.
+// One repository in the open-source card: its name, stars and my pull requests to it,
+// listed the way the main site lists them: merged first, newest first, each with its date.
 export interface PullRequest { title: string; url: string; state: string; date: string }
 export interface Repo { repo: string; url: string; stars: number; merged: number; open: number; prs: PullRequest[] }
 
@@ -8,6 +9,11 @@ interface Props {
 }
 const { repo } = Astro.props;
 const stars = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k stars` : `${n} stars`);
+const date = (d: string) =>
+  new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const prs = [...repo.prs].sort((a, b) =>
+  a.state === b.state ? b.date.localeCompare(a.date) : a.state === 'merged' ? -1 : 1,
+);
 ---
 
 <div>
@@ -17,10 +23,12 @@ const stars = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k stars` : `${
   </h3>
   <ul>
     {
-      repo.prs.map((pr) => (
+      prs.map((pr) => (
         <li class={pr.state}>
           <a href={pr.url} target="_blank" rel="noopener">{pr.title}</a>
-          <span class="sr">({pr.state})</span>
+          <time datetime={pr.date}>
+            {pr.state === 'merged' ? 'Merged' : 'Opened'} {date(pr.date)}
+          </time>
         </li>
       ))
     }
