@@ -20,8 +20,8 @@ const project: Project = {
   result:
     'Switching from BS-RoFormer to Mel-RoFormer after A/B listening tests cut split time by about 20% with no loss in quality.',
   stack: ['ONNX Runtime', 'CUDA', 'Source separation'],
-  repo: 'https://aniyow07.github.io/Sinter-site/',
-  linkLabel: 'Website',
+  repo: 'https://github.com/aniyow07/Sinter',
+  site: 'https://aniyow07.github.io/Sinter/',
   media: { kind: 'clip', src: 'media/sinter.mp4', poster: 'media/sinter-poster.jpg', alt: 'Sinter mashing up stems from three songs live on its pad grid', width: 1280, height: 800 },
 };
 
