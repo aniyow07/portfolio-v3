@@ -4,14 +4,8 @@
     "url": "https://github.com/pytorch/pytorch",
     "stars": 106293,
     "merged": 1,
-    "open": 1,
+    "open": 0,
     "prs": [
-      {
-        "title": "[dynamo] Guard object aliasing behind identity-based ==, in and dict lookups",
-        "url": "https://github.com/pytorch/pytorch/pull/209390",
-        "state": "open",
-        "date": "2026-12-13"
-      },
       {
         "title": "[dynamo] Name autograd.Function backward graph inputs grad_*/intermediate_*",
         "url": "https://github.com/pytorch/pytorch/pull/208454",
